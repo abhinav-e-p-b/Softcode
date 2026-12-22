@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://softcode.dev/schemas/ai-explanation.schema.json",
+  "title": "SoftCode AI Model Explanation Output",
+  "description": "Structured JSON expected from the Groq LLM. Server attaches findingId and source (AI or STUB) to form the API Explanation response.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["explanation", "recommendation"],
+  "properties": {
+    "explanation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Two to three sentences explaining why this finding matters using only supplied facts."
+    },
+    "recommendation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concrete next step to fix the concern, referencing only supplied evidence."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-12-22T07:56:53.700442Z",
+  "provider": "Groq",
+  "baseUrl": "https://api.groq.com/openai/v1",
+  "model": "openai/gpt-oss-20b",
+  "endpoint": "responses",
+  "ruleId": "ARCH-02",
+  "result": {
+    "findingId": "ffffffff-0000-4000-8000-000000000002",
+    "explanation": "Controllers should not access repositories directly because business logic resides in the service layer; bypassing the service can lead to duplicated logic, tighter coupling, and harder maintenance. The rule \"No direct controller-to-repository dependency\" enforces that controllers only interact with services, ensuring separation of concerns.",
+    "recommendation": "Refactor TaskController to remove the TaskRepository field and instead inject a TaskService, delegating all data access operations through that service.",
+    "source": "AI"
+  }
+}

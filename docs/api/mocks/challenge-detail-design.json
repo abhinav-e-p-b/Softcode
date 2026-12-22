@@ -1,0 +1,12 @@
+{
+  "id": "cccccccc-0000-4000-8000-000000000002",
+  "title": "Scalable Web Service Design",
+  "difficulty": "MEDIUM",
+  "category": "SYSTEM_DESIGN",
+  "description": "Draw a fault-tolerant web service architecture using load balancers, app instances, databases, and cache nodes.",
+  "instructions": "Place components on the canvas, connect traffic and data edges, and submit your design for deterministic rule checks.",
+  "acceptanceCriteria": [
+    "A load balancer routes traffic to at least two app instances (SCALE-01).",
+    "When two or more app instances share a database, include a cache layer (SCALE-02)."
+  ]
+}

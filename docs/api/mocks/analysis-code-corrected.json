@@ -1,0 +1,15 @@
+{
+  "id": "aaaaaaaa-0000-4000-8000-000000000002",
+  "challengeId": "cccccccc-0000-4000-8000-000000000001",
+  "type": "CODE",
+  "status": "COMPLETED",
+  "startedAt": "2026-12-22T09:15:00Z",
+  "completedAt": "2026-12-22T09:15:02Z",
+  "failureMessage": null,
+  "score": 100,
+  "summary": {
+    "pass": 2,
+    "concern": 0,
+    "unknown": 0
+  }
+}

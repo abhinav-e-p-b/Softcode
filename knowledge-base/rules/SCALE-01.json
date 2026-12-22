@@ -1,0 +1,11 @@
+{
+  "id": "SCALE-01",
+  "name": "Load balancer routes to multiple app instances",
+  "appliesTo": "DESIGN",
+  "severity": "HIGH",
+  "description": "A load balancer must route traffic to at least two app instances.",
+  "passMessage": "The load balancer routes traffic to at least two app instances.",
+  "concernMessage": "{loadBalancerId} routes to only {count} app instance(s), leaving a single point of failure.",
+  "unknownMessage": "No load balancer was found in the design to check.",
+  "whyItMatters": "A load balancer with fewer than two instances adds overhead without delivering redundancy or horizontal scaling."
+}

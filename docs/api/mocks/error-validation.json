@@ -1,0 +1,10 @@
+{
+  "code": "VALIDATION_FAILED",
+  "message": "Check the highlighted fields.",
+  "fields": [
+    {
+      "field": "email",
+      "message": "Enter a valid email address."
+    }
+  ]
+}
