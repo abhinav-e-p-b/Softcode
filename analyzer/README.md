@@ -1,15 +1,15 @@
-# Analyzer
+# Analyzer (Static Analysis)
 
-Static-analysis engine for SoftCode.
+Static-analysis module for SoftCode (owned by Haku).
 
-**Status:** not started yet.
+## Day 1: JavaParser & Architecture JSON V0
 
-This folder will hold the rule definitions and checks that run against a target
-Java Spring Boot project, for example:
+- **Parser dependency:** `com.github.javaparser:javaparser-core` (`3.26.3`) is wired into `backend/pom.xml` (Java 21).
+- **Schema:** [architecture-v0.schema.json](../schemas/architecture-v0.schema.json) defines the initial `0.1` Architecture JSON structure (`project`, `components`, `relationships`, `metadata`, and `evidence` with `file`, `startLine`, `endLine`, `detail` aligned with `finding.schema.json`).
+- **Verification:** `backend/src/test/java/com/softcode/backend/analysis/JavaParserSmokeTest.java` verifies that JavaParser parses Java source files into a `CompilationUnit` without errors.
 
-- layering rules (controller → service → repository)
-- dependency rules (no direct database access from controllers)
-- package-structure and naming conventions
+## Day 2: TaskFlow Sample Project
 
-Findings are produced in a machine-readable format so `backend/` can serve them
-through the REST API and `frontend/` can display them.
+- Located at `samples/taskflow/`.
+- Small Spring Boot project (`TaskFlowApplication`, `Task`, `TaskRepository`, `TaskService`, `TaskController`).
+- Contains **one intentional layering fault**: `TaskController` directly injects and calls `TaskRepository`, bypassing `TaskService` (for `ARCH-02` validation).
