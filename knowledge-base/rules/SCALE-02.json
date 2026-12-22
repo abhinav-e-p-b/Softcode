@@ -1,0 +1,11 @@
+{
+  "id": "SCALE-02",
+  "name": "Shared database across multiple instances uses a cache",
+  "appliesTo": "DESIGN",
+  "severity": "MEDIUM",
+  "description": "When two or more app instances share a database, include a cache layer.",
+  "passMessage": "Multiple app instances share a database and use a cache.",
+  "concernMessage": "{instanceCount} app instances share {databaseId} without a cache layer.",
+  "unknownMessage": "Fewer than two app instances share a database, so this rule was not evaluated.",
+  "whyItMatters": "Without a cache, repeated reads from multiple instances all hit the shared database and can make it a bottleneck."
+}

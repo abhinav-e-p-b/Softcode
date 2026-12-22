@@ -1,0 +1,10 @@
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock-login-payload.mock-signature",
+  "expiresAt": "2026-12-23T09:05:00Z",
+  "user": {
+    "id": "11111111-0000-4000-8000-000000000001",
+    "name": "Demo User",
+    "email": "demo@softcode.dev",
+    "role": "CANDIDATE"
+  }
+}

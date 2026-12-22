@@ -1,0 +1,11 @@
+{
+  "id": "ARCH-02",
+  "name": "No direct controller-to-repository dependency",
+  "appliesTo": "CODE",
+  "severity": "HIGH",
+  "description": "A controller must reach data through a service.",
+  "passMessage": "Controllers only depend on services.",
+  "concernMessage": "{from} uses {to} without going through a service.",
+  "unknownMessage": "No controllers were found to check.",
+  "whyItMatters": "Business rules live in the service layer and must not be skipped."
+}

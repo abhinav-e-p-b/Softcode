@@ -1,0 +1,6 @@
+{
+  "findingId": "ffffffff-0000-4000-8000-000000000002",
+  "explanation": "Business rules live in the service layer and must not be skipped. TaskController currently holds a direct TaskRepository dependency, which couples HTTP handling directly to data access.",
+  "recommendation": "Inject a TaskService into TaskController and move the repository call inside that service.",
+  "source": "STUB"
+}

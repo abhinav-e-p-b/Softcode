@@ -1,0 +1,13 @@
+{
+  "id": "cccccccc-0000-4000-8000-000000000001",
+  "title": "TaskFlow Layering Review",
+  "difficulty": "EASY",
+  "category": "ARCHITECTURE",
+  "description": "Review a small Spring Boot TaskFlow API for clean Controller -> Service -> Repository layering.",
+  "instructions": "Download the starter project, fix any layering violations locally in your IDE, zip the project (max 10 MB), and upload it for analysis.",
+  "acceptanceCriteria": [
+    "No service or repository depends on a controller (ARCH-01).",
+    "No controller depends directly on a repository (ARCH-02)."
+  ],
+  "starterUrl": "https://example.com/softcode/taskflow-starter.zip"
+}

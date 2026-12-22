@@ -1,0 +1,25 @@
+{
+  "total": 2,
+  "items": [
+    {
+      "id": "ffffffff-0000-4000-8000-000000000003",
+      "ruleId": "ARCH-01",
+      "title": "No upward dependency on controllers",
+      "status": "PASS",
+      "severity": "HIGH",
+      "certainty": "OBSERVED",
+      "message": "No service or repository depends on a controller.",
+      "evidence": []
+    },
+    {
+      "id": "ffffffff-0000-4000-8000-000000000004",
+      "ruleId": "ARCH-02",
+      "title": "No direct controller-to-repository dependency",
+      "status": "PASS",
+      "severity": "HIGH",
+      "certainty": "OBSERVED",
+      "message": "Controllers only depend on services.",
+      "evidence": []
+    }
+  ]
+}

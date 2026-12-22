@@ -1,0 +1,594 @@
+openapi: 3.0.3
+info:
+  title: SoftCode API
+  version: 0.2.0
+  description: Phase 1 contract (draft until all four members agree). Conventions are in API_CONTRACT.md.
+servers:
+- url: http://localhost:8080/api
+security:
+- bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Create an account and log in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              name: Demo User
+              email: demo@softcode.dev
+              password: example-pass-123
+      responses:
+        '201':
+          $ref: '#/components/responses/Auth'
+        '400':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Log in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: demo@softcode.dev
+              password: example-pass-123
+      responses:
+        '200':
+          $ref: '#/components/responses/Auth'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+  /auth/me:
+    get:
+      tags:
+      - Auth
+      summary: Current user (restores the session after a page refresh)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Error'
+  /challenges:
+    get:
+      tags:
+      - Challenges
+      summary: List challenges
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChallengeSummary'
+                  total:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Error'
+  /challenges/{challengeId}:
+    parameters:
+    - $ref: '#/components/parameters/ChallengeId'
+    get:
+      tags:
+      - Challenges
+      summary: Challenge details
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /challenges/{challengeId}/analyses:
+    parameters:
+    - $ref: '#/components/parameters/ChallengeId'
+    post:
+      tags:
+      - Analysis
+      summary: Upload a project ZIP (max 10 MB), then run the parser and code rules
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses: &id001
+        '201':
+          description: Run created. Phase 1 runs synchronously.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisRun'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /analyses/{runId}:
+    parameters:
+    - $ref: '#/components/parameters/RunId'
+    get:
+      tags:
+      - Analysis
+      summary: Run status and summary (report screen)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisRun'
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /analyses/{runId}/findings:
+    parameters:
+    - $ref: '#/components/parameters/RunId'
+    get:
+      tags:
+      - Analysis
+      summary: Findings of a run
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Finding'
+                  total:
+                    type: integer
+              example:
+                total: 1
+                items:
+                - id: 7d1f6f0e-3c1a-4a55-9a43-1f2b8c6d9e01
+                  ruleId: ARCH-02
+                  title: Controller depends directly on repository
+                  status: CONCERN
+                  severity: HIGH
+                  certainty: OBSERVED
+                  message: TaskController uses TaskRepository without going through a service.
+                  evidence:
+                  - file: src/main/java/com/example/taskflow/TaskController.java
+                    startLine: 12
+                    endLine: 12
+                    detail: Field of type TaskRepository
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /analyses/{runId}/findings/{findingId}/explanation:
+    parameters:
+    - $ref: '#/components/parameters/RunId'
+    - name: findingId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      tags:
+      - AI
+      summary: Explain one finding (stub reply first)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Explanation'
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+  /challenges/{challengeId}/designs:
+    parameters:
+    - $ref: '#/components/parameters/ChallengeId'
+    post:
+      tags:
+      - Analysis
+      summary: Submit a canvas design and run the design rules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Design'
+            example:
+              nodes:
+              - id: lb
+                type: LOAD_BALANCER
+              - id: app1
+                type: APP_INSTANCE
+              edges:
+              - source: lb
+                target: app1
+      responses: *id001
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ChallengeId:
+      name: challengeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RunId:
+      name: runId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Auth:
+      description: Authenticated
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - token
+            - expiresAt
+            - user
+            properties:
+              token:
+                type: string
+              expiresAt:
+                type: string
+                format: date-time
+              user:
+                $ref: '#/components/schemas/User'
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+      - name
+      - email
+      - password
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    User:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - role
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - CANDIDATE
+    ChallengeSummary:
+      type: object
+      required:
+      - id
+      - title
+      - difficulty
+      - category
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        difficulty:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+        category:
+          type: string
+          example: ARCHITECTURE
+    Challenge:
+      allOf:
+      - $ref: '#/components/schemas/ChallengeSummary'
+      - type: object
+        required:
+        - description
+        - instructions
+        - acceptanceCriteria
+        properties:
+          description:
+            type: string
+          instructions:
+            type: string
+          acceptanceCriteria:
+            type: array
+            items:
+              type: string
+          starterUrl:
+            type: string
+            format: uri
+    AnalysisRun:
+      type: object
+      required:
+      - id
+      - challengeId
+      - type
+      - status
+      - startedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        challengeId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - RUNNING
+          - COMPLETED
+          - FAILED
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        failureMessage:
+          type: string
+          nullable: true
+        summary:
+          type: object
+          nullable: true
+          required:
+          - pass
+          - concern
+          - unknown
+          properties:
+            pass:
+              type: integer
+            concern:
+              type: integer
+            unknown:
+              type: integer
+        type:
+          type: string
+          enum:
+          - CODE
+          - DESIGN
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          nullable: true
+    Finding:
+      type: object
+      required:
+      - id
+      - ruleId
+      - title
+      - status
+      - severity
+      - certainty
+      - message
+      - evidence
+      properties:
+        id:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+          example: ARCH-02
+        title:
+          type: string
+        status:
+          type: string
+          enum:
+          - PASS
+          - CONCERN
+          - UNKNOWN
+        severity:
+          type: string
+          enum:
+          - INFO
+          - LOW
+          - MEDIUM
+          - HIGH
+        certainty:
+          type: string
+          enum:
+          - OBSERVED
+          - INFERRED
+          - POTENTIAL
+        message:
+          type: string
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+    Evidence:
+      type: object
+      description: Code findings use file and lines. Design findings use nodeIds.
+      properties:
+        file:
+          type: string
+        startLine:
+          type: integer
+          minimum: 1
+        endLine:
+          type: integer
+          minimum: 1
+        detail:
+          type: string
+        nodeIds:
+          type: array
+          items:
+            type: string
+    Explanation:
+      type: object
+      required:
+      - findingId
+      - explanation
+      - recommendation
+      - source
+      properties:
+        findingId:
+          type: string
+          format: uuid
+        explanation:
+          type: string
+        recommendation:
+          type: string
+        source:
+          type: string
+          enum:
+          - STUB
+          - AI
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          enum:
+          - VALIDATION_FAILED
+          - UNAUTHORIZED
+          - NOT_FOUND
+          - EMAIL_TAKEN
+          - AI_UNAVAILABLE
+          - INTERNAL_ERROR
+        message:
+          type: string
+        fields:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    Design:
+      type: object
+      required:
+      - nodes
+      - edges
+      properties:
+        nodes:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required:
+            - id
+            - type
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+                enum:
+                - LOAD_BALANCER
+                - APP_INSTANCE
+                - DATABASE
+                - CACHE
+        edges:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required:
+            - source
+            - target
+            properties:
+              source:
+                type: string
+              target:
+                type: string

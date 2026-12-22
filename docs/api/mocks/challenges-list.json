@@ -1,0 +1,17 @@
+{
+  "total": 2,
+  "items": [
+    {
+      "id": "cccccccc-0000-4000-8000-000000000001",
+      "title": "TaskFlow Layering Review",
+      "difficulty": "EASY",
+      "category": "ARCHITECTURE"
+    },
+    {
+      "id": "cccccccc-0000-4000-8000-000000000002",
+      "title": "Scalable Web Service Design",
+      "difficulty": "MEDIUM",
+      "category": "SYSTEM_DESIGN"
+    }
+  ]
+}

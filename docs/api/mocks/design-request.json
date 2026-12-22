@@ -1,0 +1,14 @@
+{
+  "nodes": [
+    { "id": "lb-1", "type": "LOAD_BALANCER" },
+    { "id": "app-1", "type": "APP_INSTANCE" },
+    { "id": "app-2", "type": "APP_INSTANCE" },
+    { "id": "db-1", "type": "DATABASE" }
+  ],
+  "edges": [
+    { "source": "lb-1", "target": "app-1" },
+    { "source": "lb-1", "target": "app-2" },
+    { "source": "app-1", "target": "db-1" },
+    { "source": "app-2", "target": "db-1" }
+  ]
+}

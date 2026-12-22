@@ -1,0 +1,11 @@
+{
+  "id": "ARCH-01",
+  "name": "No upward dependency on controllers",
+  "appliesTo": "CODE",
+  "severity": "HIGH",
+  "description": "Services and repositories must not depend on controllers.",
+  "passMessage": "No service or repository depends on a controller.",
+  "concernMessage": "{from} depends on controller {to}, violating layered architecture.",
+  "unknownMessage": "No services or repositories were found to check.",
+  "whyItMatters": "Lower layers should stay independent of HTTP/API handling so they can be reused and tested cleanly."
+}

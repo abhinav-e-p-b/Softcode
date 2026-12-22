@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://softcode.dev/schemas/rule.schema.json",
+  "title": "SoftCode Rule Definition",
+  "description": "Schema for deterministic code and design rule definitions in knowledge-base/rules/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "appliesTo",
+    "severity",
+    "description",
+    "passMessage",
+    "concernMessage",
+    "unknownMessage",
+    "whyItMatters"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z]+-[0-9]{2}$",
+      "description": "Unique rule identifier, e.g. ARCH-01 or SCALE-02."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "appliesTo": {
+      "type": "string",
+      "enum": ["CODE", "DESIGN"]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["INFO", "LOW", "MEDIUM", "HIGH"]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "passMessage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "concernMessage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unknownMessage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "whyItMatters": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

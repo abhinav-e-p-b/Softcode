@@ -1,0 +1,3 @@
+{"total":2,"items":[
+{"id":"ffffffff-0000-4000-8000-000000000001","ruleId":"ARCH-01","title":"No upward dependency on controllers","status":"PASS","severity":"HIGH","certainty":"OBSERVED","message":"No service or repository depends on a controller.","evidence":[]},
+{"id":"ffffffff-0000-4000-8000-000000000002","ruleId":"ARCH-02","title":"Controller depends directly on repository","status":"CONCERN","severity":"HIGH","certainty":"OBSERVED","message":"TaskController uses TaskRepository without going through a service.","evidence":[{"file":"src/main/java/com/example/taskflow/controller/TaskController.java","startLine":14,"endLine":14,"detail":"Field of type TaskRepository"}]}]}

@@ -1,0 +1,35 @@
+{
+  "total": 2,
+  "items": [
+    {
+      "id": "ffffffff-0000-4000-8000-000000000005",
+      "ruleId": "SCALE-01",
+      "title": "Load balancer routes to multiple app instances",
+      "status": "PASS",
+      "severity": "HIGH",
+      "certainty": "OBSERVED",
+      "message": "The load balancer routes traffic to at least two app instances.",
+      "evidence": [
+        {
+          "nodeIds": ["lb-1", "app-1", "app-2"],
+          "detail": "lb-1 connects to 2 app instances"
+        }
+      ]
+    },
+    {
+      "id": "ffffffff-0000-4000-8000-000000000006",
+      "ruleId": "SCALE-02",
+      "title": "Shared database across multiple instances uses a cache",
+      "status": "CONCERN",
+      "severity": "MEDIUM",
+      "certainty": "OBSERVED",
+      "message": "2 app instances share db-1 without a cache layer.",
+      "evidence": [
+        {
+          "nodeIds": ["app-1", "app-2", "db-1"],
+          "detail": "Shared database without a CACHE node connected to the app instances"
+        }
+      ]
+    }
+  ]
+}
