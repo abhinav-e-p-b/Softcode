@@ -1,6 +1,7 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
+import { useAuth } from "../../hooks/useAuth";
 import { Button, SoftCodeLogo } from "../ui";
 import { Footer } from "./Footer";
 import { ThemeToggle } from "./ThemeToggle";
@@ -12,7 +13,10 @@ const publicLinks = [
 ];
 
 export function PublicLayout() {
+    const { user } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
+
+    const dashboardTo = user?.role === "ADMIN" ? "/admin" : "/dashboard";
 
     const linkClass = ({ isActive }: { isActive: boolean }) =>
         [
@@ -41,12 +45,20 @@ export function PublicLayout() {
                     <div className="flex items-center gap-2">
                         <ThemeToggle />
                         <div className="hidden items-center gap-2 md:flex">
-                            <Link to="/login">
-                                <Button variant="ghost" size="sm">Log in</Button>
-                            </Link>
-                            <Link to="/register">
-                                <Button variant="primary" size="sm">Get Started</Button>
-                            </Link>
+                            {user ? (
+                                <Link to={dashboardTo}>
+                                    <Button variant="primary" size="sm">Dashboard</Button>
+                                </Link>
+                            ) : (
+                                <>
+                                    <Link to="/login">
+                                        <Button variant="ghost" size="sm">Log in</Button>
+                                    </Link>
+                                    <Link to="/register">
+                                        <Button variant="primary" size="sm">Get Started</Button>
+                                    </Link>
+                                </>
+                            )}
                         </div>
                         <button
                             type="button"
@@ -75,12 +87,20 @@ export function PublicLayout() {
                                 </NavLink>
                             ))}
                             <div className="mt-2 flex flex-col gap-2 border-t-2 border-line-subtle pt-3">
-                                <Link to="/login" onClick={() => setMenuOpen(false)}>
-                                    <Button variant="ghost" size="sm" fullWidth>Log in</Button>
-                                </Link>
-                                <Link to="/register" onClick={() => setMenuOpen(false)}>
-                                    <Button variant="primary" size="sm" fullWidth>Get Started</Button>
-                                </Link>
+                                {user ? (
+                                    <Link to={dashboardTo} onClick={() => setMenuOpen(false)}>
+                                        <Button variant="primary" size="sm" fullWidth>Dashboard</Button>
+                                    </Link>
+                                ) : (
+                                    <>
+                                        <Link to="/login" onClick={() => setMenuOpen(false)}>
+                                            <Button variant="ghost" size="sm" fullWidth>Log in</Button>
+                                        </Link>
+                                        <Link to="/register" onClick={() => setMenuOpen(false)}>
+                                            <Button variant="primary" size="sm" fullWidth>Get Started</Button>
+                                        </Link>
+                                    </>
+                                )}
                             </div>
                         </nav>
                     </div>
