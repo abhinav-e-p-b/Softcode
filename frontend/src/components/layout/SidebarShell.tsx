@@ -1,8 +1,10 @@
-import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Home, LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Link, NavLink, Outlet } from "react-router";
-import { Badge, SoftCodeLogo } from "../ui";
+import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../hooks/useToast";
+import { Badge, Button, SoftCodeLogo } from "../ui";
 import { Footer } from "./Footer";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -31,8 +33,19 @@ export function SidebarShell({
     homeTo,
     sections,
 }: SidebarShellProps) {
+    const navigate = useNavigate();
+    const { user, logout } = useAuth();
+    const { showToast } = useToast();
+
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+
+    const handleLogout = () => {
+        logout();
+        setDrawerOpen(false);
+        showToast("You have been logged out.", "info");
+        navigate("/");
+    };
 
     const toggleSection = (title: string) => {
         setCollapsed((prev) => ({ ...prev, [title]: !prev[title] }));
@@ -83,6 +96,27 @@ export function SidebarShell({
                     </div>
                 );
             })}
+
+            <div className="mt-2 flex flex-col gap-1 border-t-2 border-line-subtle pt-3">
+                <Link
+                    to="/"
+                    onClick={onNavigate}
+                    className="flex items-center gap-2.5 rounded-[3px] border-2 border-transparent px-2.5 py-2 text-sm font-semibold text-muted hover:bg-surface-alt hover:text-fg"
+                >
+                    <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Home</span>
+                </Link>
+                {user && (
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex items-center gap-2.5 rounded-[3px] border-2 border-transparent px-2.5 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10 cursor-pointer"
+                    >
+                        <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Log out</span>
+                    </button>
+                )}
+            </div>
         </nav>
     );
 
@@ -108,7 +142,23 @@ export function SidebarShell({
                 </div>
 
                 <div className="flex items-center gap-2">
+                    {user && (
+                        <span className="hidden text-xs font-semibold text-muted md:inline">
+                            {user.name}
+                        </span>
+                    )}
                     <ThemeToggle />
+                    {user && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleLogout}
+                            className="hidden sm:inline-flex"
+                        >
+                            <LogOut className="h-4 w-4" aria-hidden="true" />
+                            <span>Log out</span>
+                        </Button>
+                    )}
                 </div>
             </header>
 
