@@ -1,0 +1,62 @@
+{
+  "ruleId": "ARCH-01",
+  "expectedStatus": "CONCERN",
+  "expectedScore": 70,
+  "description": "TaskService depends upward on TaskController, violating layered architecture.",
+  "input": {
+    "schemaVersion": "0.1",
+    "project": { "name": "taskflow-arch01-fail", "language": "Java" },
+    "components": [
+      {
+        "id": "C1",
+        "name": "TaskController",
+        "type": "CONTROLLER",
+        "package": "com.taskflow.controller",
+        "file": "src/main/java/com/taskflow/controller/TaskController.java",
+        "annotations": ["@RestController"],
+        "fields": [],
+        "methods": ["formatError"]
+      },
+      {
+        "id": "C2",
+        "name": "TaskService",
+        "type": "SERVICE",
+        "package": "com.taskflow.service",
+        "file": "src/main/java/com/taskflow/service/TaskService.java",
+        "annotations": ["@Service"],
+        "fields": [{ "name": "taskController", "type": "TaskController", "line": 11 }],
+        "methods": ["createTask"]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "C2",
+        "to": "C1",
+        "type": "DEPENDS_ON",
+        "evidence": {
+          "file": "src/main/java/com/taskflow/service/TaskService.java",
+          "startLine": 11,
+          "endLine": 11,
+          "detail": "Field of type TaskController"
+        }
+      }
+    ]
+  },
+  "expectedFinding": {
+    "id": "11111111-0001-4000-8000-000000000002",
+    "ruleId": "ARCH-01",
+    "title": "No upward dependency on controllers",
+    "status": "CONCERN",
+    "severity": "HIGH",
+    "certainty": "OBSERVED",
+    "message": "TaskService depends on controller TaskController, violating layered architecture.",
+    "evidence": [
+      {
+        "file": "src/main/java/com/taskflow/service/TaskService.java",
+        "startLine": 11,
+        "endLine": 11,
+        "detail": "Field of type TaskController"
+      }
+    ]
+  }
+}

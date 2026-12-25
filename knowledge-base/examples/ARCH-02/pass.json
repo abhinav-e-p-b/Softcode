@@ -1,0 +1,76 @@
+{
+  "ruleId": "ARCH-02",
+  "expectedStatus": "PASS",
+  "expectedScore": 100,
+  "description": "TaskController depends only on TaskService, which talks to TaskRepository.",
+  "input": {
+    "schemaVersion": "0.1",
+    "project": { "name": "taskflow-arch02-pass", "language": "Java" },
+    "components": [
+      {
+        "id": "C1",
+        "name": "TaskController",
+        "type": "CONTROLLER",
+        "package": "com.taskflow.controller",
+        "file": "src/main/java/com/taskflow/controller/TaskController.java",
+        "annotations": ["@RestController"],
+        "fields": [{ "name": "taskService", "type": "TaskService", "line": 12 }],
+        "methods": ["listTasks"]
+      },
+      {
+        "id": "C2",
+        "name": "TaskService",
+        "type": "SERVICE",
+        "package": "com.taskflow.service",
+        "file": "src/main/java/com/taskflow/service/TaskService.java",
+        "annotations": ["@Service"],
+        "fields": [{ "name": "taskRepository", "type": "TaskRepository", "line": 10 }],
+        "methods": ["findAll"]
+      },
+      {
+        "id": "C3",
+        "name": "TaskRepository",
+        "type": "REPOSITORY",
+        "package": "com.taskflow.repository",
+        "file": "src/main/java/com/taskflow/repository/TaskRepository.java",
+        "annotations": ["@Repository"],
+        "fields": [],
+        "methods": ["findAll"]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "C1",
+        "to": "C2",
+        "type": "DEPENDS_ON",
+        "evidence": {
+          "file": "src/main/java/com/taskflow/controller/TaskController.java",
+          "startLine": 12,
+          "endLine": 12,
+          "detail": "Field of type TaskService"
+        }
+      },
+      {
+        "from": "C2",
+        "to": "C3",
+        "type": "DEPENDS_ON",
+        "evidence": {
+          "file": "src/main/java/com/taskflow/service/TaskService.java",
+          "startLine": 10,
+          "endLine": 10,
+          "detail": "Field of type TaskRepository"
+        }
+      }
+    ]
+  },
+  "expectedFinding": {
+    "id": "22222222-0002-4000-8000-000000000001",
+    "ruleId": "ARCH-02",
+    "title": "No direct controller-to-repository dependency",
+    "status": "PASS",
+    "severity": "HIGH",
+    "certainty": "OBSERVED",
+    "message": "Controllers only depend on services.",
+    "evidence": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "ruleId": "SCALE-01",
+  "expectedStatus": "UNKNOWN",
+  "expectedScore": null,
+  "description": "No load balancer node is present in the design to evaluate SCALE-01.",
+  "input": {
+    "nodes": [
+      { "id": "app-1", "type": "APP_INSTANCE" },
+      { "id": "db-1", "type": "DATABASE" }
+    ],
+    "edges": [
+      { "source": "app-1", "target": "db-1" }
+    ]
+  },
+  "expectedFinding": {
+    "id": "33333333-0003-4000-8000-000000000003",
+    "ruleId": "SCALE-01",
+    "title": "Load balancer routes to multiple app instances",
+    "status": "UNKNOWN",
+    "severity": "HIGH",
+    "certainty": "OBSERVED",
+    "message": "No load balancer was found in the design to check.",
+    "evidence": []
+  }
+}
