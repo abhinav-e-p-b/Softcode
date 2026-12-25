@@ -100,7 +100,14 @@ def eval_scale_02(design: dict[str, Any]) -> str:
             for e in design["edges"]
             if e["source"] in apps and nodes.get(e["target"], {}).get("type") == "CACHE"
         }
-        if not caches:
+        if any(
+            not any(
+                e["source"] == app
+                and nodes.get(e["target"], {}).get("type") == "CACHE"
+                for e in design["edges"]
+            )
+            for app in apps
+        ):
             return "CONCERN"
     return "PASS"
 
