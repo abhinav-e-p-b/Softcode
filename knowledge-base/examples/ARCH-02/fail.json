@@ -1,0 +1,62 @@
+{
+  "ruleId": "ARCH-02",
+  "expectedStatus": "CONCERN",
+  "expectedScore": 70,
+  "description": "TaskController depends directly on TaskRepository without going through a service.",
+  "input": {
+    "schemaVersion": "0.1",
+    "project": { "name": "taskflow-arch02-fail", "language": "Java" },
+    "components": [
+      {
+        "id": "C1",
+        "name": "TaskController",
+        "type": "CONTROLLER",
+        "package": "com.taskflow.controller",
+        "file": "src/main/java/com/taskflow/controller/TaskController.java",
+        "annotations": ["@RestController"],
+        "fields": [{ "name": "taskRepository", "type": "TaskRepository", "line": 14 }],
+        "methods": ["listTasks"]
+      },
+      {
+        "id": "C2",
+        "name": "TaskRepository",
+        "type": "REPOSITORY",
+        "package": "com.taskflow.repository",
+        "file": "src/main/java/com/taskflow/repository/TaskRepository.java",
+        "annotations": ["@Repository"],
+        "fields": [],
+        "methods": ["findAll"]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "C1",
+        "to": "C2",
+        "type": "DEPENDS_ON",
+        "evidence": {
+          "file": "src/main/java/com/taskflow/controller/TaskController.java",
+          "startLine": 14,
+          "endLine": 14,
+          "detail": "Field of type TaskRepository"
+        }
+      }
+    ]
+  },
+  "expectedFinding": {
+    "id": "22222222-0002-4000-8000-000000000002",
+    "ruleId": "ARCH-02",
+    "title": "No direct controller-to-repository dependency",
+    "status": "CONCERN",
+    "severity": "HIGH",
+    "certainty": "OBSERVED",
+    "message": "TaskController uses TaskRepository without going through a service.",
+    "evidence": [
+      {
+        "file": "src/main/java/com/taskflow/controller/TaskController.java",
+        "startLine": 14,
+        "endLine": 14,
+        "detail": "Field of type TaskRepository"
+      }
+    ]
+  }
+}

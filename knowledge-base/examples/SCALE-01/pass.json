@@ -1,0 +1,35 @@
+{
+  "ruleId": "SCALE-01",
+  "expectedStatus": "PASS",
+  "expectedScore": 100,
+  "description": "Load balancer lb-1 routes traffic to two distinct app instances.",
+  "input": {
+    "nodes": [
+      { "id": "lb-1", "type": "LOAD_BALANCER" },
+      { "id": "app-1", "type": "APP_INSTANCE" },
+      { "id": "app-2", "type": "APP_INSTANCE" },
+      { "id": "db-1", "type": "DATABASE" }
+    ],
+    "edges": [
+      { "source": "lb-1", "target": "app-1" },
+      { "source": "lb-1", "target": "app-2" },
+      { "source": "app-1", "target": "db-1" },
+      { "source": "app-2", "target": "db-1" }
+    ]
+  },
+  "expectedFinding": {
+    "id": "33333333-0003-4000-8000-000000000001",
+    "ruleId": "SCALE-01",
+    "title": "Load balancer routes to multiple app instances",
+    "status": "PASS",
+    "severity": "HIGH",
+    "certainty": "OBSERVED",
+    "message": "The load balancer routes traffic to at least two app instances.",
+    "evidence": [
+      {
+        "nodeIds": ["lb-1", "app-1", "app-2"],
+        "detail": "lb-1 connects to 2 app instances"
+      }
+    ]
+  }
+}

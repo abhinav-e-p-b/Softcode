@@ -1,0 +1,32 @@
+{
+  "ruleId": "SCALE-01",
+  "expectedStatus": "CONCERN",
+  "expectedScore": 70,
+  "description": "Load balancer lb-1 routes to only one app instance, leaving a single point of failure.",
+  "input": {
+    "nodes": [
+      { "id": "lb-1", "type": "LOAD_BALANCER" },
+      { "id": "app-1", "type": "APP_INSTANCE" },
+      { "id": "db-1", "type": "DATABASE" }
+    ],
+    "edges": [
+      { "source": "lb-1", "target": "app-1" },
+      { "source": "app-1", "target": "db-1" }
+    ]
+  },
+  "expectedFinding": {
+    "id": "33333333-0003-4000-8000-000000000002",
+    "ruleId": "SCALE-01",
+    "title": "Load balancer routes to multiple app instances",
+    "status": "CONCERN",
+    "severity": "HIGH",
+    "certainty": "OBSERVED",
+    "message": "lb-1 routes to only 1 app instance(s), leaving a single point of failure.",
+    "evidence": [
+      {
+        "nodeIds": ["lb-1", "app-1"],
+        "detail": "lb-1 connects to 1 app instance(s)"
+      }
+    ]
+  }
+}

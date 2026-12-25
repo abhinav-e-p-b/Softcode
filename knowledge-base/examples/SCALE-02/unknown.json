@@ -1,0 +1,25 @@
+{
+  "ruleId": "SCALE-02",
+  "expectedStatus": "UNKNOWN",
+  "expectedScore": null,
+  "description": "Only one app instance connects to db-1, so SCALE-02 is not evaluated.",
+  "input": {
+    "nodes": [
+      { "id": "app-1", "type": "APP_INSTANCE" },
+      { "id": "db-1", "type": "DATABASE" }
+    ],
+    "edges": [
+      { "source": "app-1", "target": "db-1" }
+    ]
+  },
+  "expectedFinding": {
+    "id": "44444444-0004-4000-8000-000000000003",
+    "ruleId": "SCALE-02",
+    "title": "Shared database across multiple instances uses a cache",
+    "status": "UNKNOWN",
+    "severity": "MEDIUM",
+    "certainty": "OBSERVED",
+    "message": "Fewer than two app instances share a database, so this rule was not evaluated.",
+    "evidence": []
+  }
+}
