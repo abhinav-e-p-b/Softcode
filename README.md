@@ -28,9 +28,7 @@ flowchart LR
    - The static analyzer (`JavaParser`) parses classes, annotations, fields, and dependencies into `schemas/architecture-v0.schema.json`.
    - `CodeRuleEvaluator` checks layering rules and returns evidence pointing to the exact `file`, `startLine`, `endLine`, and `detail`.
 2. **System Design (`DESIGN`):**
-   - Candidate arranges 4 component types (`LOAD_BALANCER`, `APP_INSTANCE`, `DATABASE`, `CACHE`) on the React Flow canvas and connects them.
-   - Only node IDs, types, and edges are submitted (`schemas/design.schema.json`).
-   - Design rules check redundancy and caching, returning evidence with the involved `nodeIds`.
+   - The design flow is currently represented by the structured graph contract (`schemas/design.schema.json`) and validated fixtures; the React Flow canvas is planned, not yet implemented.
 
 ### Score Formula
 
