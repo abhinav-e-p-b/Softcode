@@ -208,7 +208,7 @@ Copy `.env.example` to `.env`, set your Groq API key, and see [`docs/ai/AI_SETUP
 
 ## API Overview
 
-Base URL: `http://localhost:8080/api` · Full spec: [`docs/api/openapi.yaml`](docs/api/openapi.yaml) · Summary: [`docs/api/API_CONTRACT.md`](docs/api/API_CONTRACT.md)
+Phase 1 API contract (draft/planned; the current backend implements only `GET /api/health`): `http://localhost:8080/api` · Full spec: [`docs/api/openapi.yaml`](docs/api/openapi.yaml) · Summary: [`docs/api/API_CONTRACT.md`](docs/api/API_CONTRACT.md)
 
 | Method & Path | Purpose |
 | --- | --- |
