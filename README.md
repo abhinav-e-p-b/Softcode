@@ -23,7 +23,7 @@ flowchart LR
 
 ### Two Evaluation Flows
 
-1. **Code Analysis (`CODE`):**
+1. **Code Analysis (`CODE`; planned contract, not yet implemented end to end):**
    - Candidate uploads a Java Spring Boot project ZIP.
    - The static analyzer (`JavaParser`) parses classes, annotations, fields, and dependencies into `schemas/architecture-v0.schema.json`.
    - `CodeRuleEvaluator` checks layering rules and returns evidence pointing to the exact `file`, `startLine`, `endLine`, and `detail`.
