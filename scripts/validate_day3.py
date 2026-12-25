@@ -162,6 +162,10 @@ def main() -> int:
                 errors.append(f"{rel_path}: invalid expectedFinding: {f_errs[0].message}")
                 continue
 
+            if finding["ruleId"] != rule_id:
+                errors.append(f"{rel_path}: expectedFinding.ruleId {finding['ruleId']} != {rule_id}")
+                continue
+
             if finding["severity"] != rule["severity"]:
                 errors.append(f"{rel_path}: severity {finding['severity']} != rule {rule['severity']}")
                 continue
