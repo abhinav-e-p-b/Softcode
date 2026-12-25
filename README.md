@@ -153,7 +153,7 @@ Softcode/
 
 - **JDK 21+** (Java 21 target; `JAVA_HOME` set and `%JAVA_HOME%\bin` on `PATH`)
 - **Node.js 20+** and **npm** (for `frontend/`)
-- **Python 3.10+** (for `scripts/` validation helpers)
+- **Python 3.10+** with `jsonschema` and `PyYAML` installed (for `scripts/` validation helpers)
 - **Git** (no global Maven install required — `mvnw` handles it)
 
 ---
