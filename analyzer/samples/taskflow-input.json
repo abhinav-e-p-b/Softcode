@@ -1,0 +1,13 @@
+{
+  "projectName": "taskflow",
+  "language": "Java",
+  "sourceRoot": "samples/taskflow",
+  "files": [
+    "src/main/java/com/taskflow/TaskFlowApplication.java",
+    "src/main/java/com/taskflow/controller/TaskController.java",
+    "src/main/java/com/taskflow/entity/Task.java",
+    "src/main/java/com/taskflow/repository/TaskRepository.java",
+    "src/main/java/com/taskflow/service/TaskService.java"
+  ],
+  "notes": "TaskFlow starter project containing one intentional ARCH-02 layering fault: TaskController injects TaskRepository directly instead of TaskService."
+}

@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "0.1",
+  "metadata": {
+    "analyzer": "SoftCode JavaParser Analyzer 0.1",
+    "generatedAt": "2026-12-25T00:00:00Z",
+    "parseErrors": []
+  },
+  "project": {
+    "name": "taskflow",
+    "language": "Java"
+  },
+  "components": [
+    {
+      "id": "C1",
+      "name": "TaskFlowApplication",
+      "type": "CONFIGURATION",
+      "package": "com.taskflow",
+      "file": "src/main/java/com/taskflow/TaskFlowApplication.java",
+      "line": 6,
+      "annotations": [
+        "@SpringBootApplication"
+      ],
+      "fields": [],
+      "methods": [
+        "main"
+      ]
+    },
+    {
+      "id": "C2",
+      "name": "TaskController",
+      "type": "CONTROLLER",
+      "package": "com.taskflow.controller",
+      "file": "src/main/java/com/taskflow/controller/TaskController.java",
+      "line": 19,
+      "annotations": [
+        "@RestController",
+        "@RequestMapping"
+      ],
+      "fields": [
+        {
+          "name": "taskRepository",
+          "type": "TaskRepository",
+          "line": 23
+        }
+      ],
+      "methods": [
+        "getTasks",
+        "createTask",
+        "deleteTask"
+      ]
+    },
+    {
+      "id": "C3",
+      "name": "Task",
+      "type": "ENTITY",
+      "package": "com.taskflow.entity",
+      "file": "src/main/java/com/taskflow/entity/Task.java",
+      "line": 8,
+      "annotations": [
+        "@Entity"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "Long",
+          "line": 11
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "line": 14
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "line": 15
+        }
+      ],
+      "methods": [
+        "getId",
+        "getTitle",
+        "setTitle",
+        "getStatus",
+        "setStatus"
+      ]
+    },
+    {
+      "id": "C4",
+      "name": "TaskRepository",
+      "type": "REPOSITORY",
+      "package": "com.taskflow.repository",
+      "file": "src/main/java/com/taskflow/repository/TaskRepository.java",
+      "line": 7,
+      "annotations": [
+        "@Repository"
+      ],
+      "fields": [],
+      "methods": []
+    },
+    {
+      "id": "C5",
+      "name": "TaskService",
+      "type": "SERVICE",
+      "package": "com.taskflow.service",
+      "file": "src/main/java/com/taskflow/service/TaskService.java",
+      "line": 9,
+      "annotations": [
+        "@Service"
+      ],
+      "fields": [
+        {
+          "name": "taskRepository",
+          "type": "TaskRepository",
+          "line": 12
+        }
+      ],
+      "methods": [
+        "getAllTasks",
+        "createTask",
+        "deleteTask"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "C2",
+      "to": "C4",
+      "type": "DEPENDS_ON",
+      "evidence": {
+        "file": "src/main/java/com/taskflow/controller/TaskController.java",
+        "startLine": 23,
+        "endLine": 23,
+        "detail": "Field of type TaskRepository"
+      }
+    },
+    {
+      "from": "C4",
+      "to": "C3",
+      "type": "ACCESSES",
+      "evidence": {
+        "file": "src/main/java/com/taskflow/repository/TaskRepository.java",
+        "startLine": 8,
+        "endLine": 8,
+        "detail": "Repository manages entity Task"
+      }
+    },
+    {
+      "from": "C5",
+      "to": "C4",
+      "type": "DEPENDS_ON",
+      "evidence": {
+        "file": "src/main/java/com/taskflow/service/TaskService.java",
+        "startLine": 12,
+        "endLine": 12,
+        "detail": "Field of type TaskRepository"
+      }
+    }
+  ]
+}
