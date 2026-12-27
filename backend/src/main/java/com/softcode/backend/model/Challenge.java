@@ -1,16 +1,23 @@
 package com.softcode.backend.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 /**
- * Sprint 1 Challenge entity.
+ * Challenge entity representing an ARCHITECTURE (code) or SYSTEM_DESIGN challenge.
  */
 @Entity
 @Table(name = "challenges")
@@ -30,6 +37,18 @@ public class Challenge {
     @Column(name = "difficulty")
     private String difficulty;
 
+    @Column(name = "category")
+    private String category;
+
+    @Column(name = "instructions", columnDefinition = "TEXT")
+    private String instructions;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "challenge_acceptance_criteria", joinColumns = @JoinColumn(name = "challenge_id"))
+    @OrderColumn(name = "sort_order")
+    @Column(name = "criterion", columnDefinition = "TEXT", nullable = false)
+    private List<String> acceptanceCriteria = new ArrayList<>();
+
     @Column(name = "starter_repo")
     private String starterRepo;
 
@@ -43,6 +62,25 @@ public class Challenge {
         this.title = title;
         this.description = description;
         this.difficulty = difficulty;
+        this.starterRepo = starterRepo;
+        this.rubricJson = rubricJson;
+    }
+
+    public Challenge(
+            String title,
+            String description,
+            String difficulty,
+            String category,
+            String instructions,
+            List<String> acceptanceCriteria,
+            String starterRepo,
+            String rubricJson) {
+        this.title = title;
+        this.description = description;
+        this.difficulty = difficulty;
+        this.category = category;
+        this.instructions = instructions;
+        this.acceptanceCriteria = acceptanceCriteria == null ? new ArrayList<>() : new ArrayList<>(acceptanceCriteria);
         this.starterRepo = starterRepo;
         this.rubricJson = rubricJson;
     }
@@ -77,6 +115,30 @@ public class Challenge {
 
     public void setDifficulty(String difficulty) {
         this.difficulty = difficulty;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getInstructions() {
+        return instructions;
+    }
+
+    public void setInstructions(String instructions) {
+        this.instructions = instructions;
+    }
+
+    public List<String> getAcceptanceCriteria() {
+        return acceptanceCriteria;
+    }
+
+    public void setAcceptanceCriteria(List<String> acceptanceCriteria) {
+        this.acceptanceCriteria = acceptanceCriteria == null ? new ArrayList<>() : new ArrayList<>(acceptanceCriteria);
     }
 
     public String getStarterRepo() {
