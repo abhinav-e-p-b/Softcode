@@ -13,4 +13,8 @@ public interface AnalysisRunRepository extends JpaRepository<AnalysisRun, UUID> 
     Optional<AnalysisRun> findByRunIdAndUser_UserId(UUID runId, UUID userId);
 
     List<AnalysisRun> findByUser_UserIdOrderByStartedAtDesc(UUID userId);
+
+    List<AnalysisRun> findTop10ByUser_UserIdOrderByStartedAtDesc(UUID userId);
+
+    List<AnalysisRun> findByUser_UserIdAndChallenge_ChallengeIdOrderByStartedAtDesc(UUID userId, UUID challengeId);
 }
