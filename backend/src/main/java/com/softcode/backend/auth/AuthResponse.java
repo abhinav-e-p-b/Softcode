@@ -1,4 +1,6 @@
 package com.softcode.backend.auth;
 
-public record AuthResponse(String token, UserSummary user) {
+import java.time.Instant;
+
+public record AuthResponse(String token, Instant expiresAt, UserSummary user) {
 }

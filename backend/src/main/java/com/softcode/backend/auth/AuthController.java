@@ -1,8 +1,7 @@
 package com.softcode.backend.auth;
 
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,19 +43,19 @@ public class AuthController {
         String email = normalizeEmail(request.email());
         if (userRepository.findByEmail(email).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", "Email is already registered"));
+                    .body(ApiError.of("EMAIL_TAKEN", "An account with this email already exists."));
         }
 
         User user = new User(
                 request.name().trim(),
                 email,
                 passwordEncoder.encode(request.password()));
-        user.setRole("USER");
+        user.setRole("CANDIDATE");
 
         User saved = userRepository.save(user);
-        String token = jwtService.generateToken(saved);
+        JwtService.IssuedToken issued = jwtService.issueToken(saved);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new AuthResponse(token, UserSummary.from(saved)));
+                .body(new AuthResponse(issued.token(), issued.expiresAt(), UserSummary.from(saved)));
     }
 
     @PostMapping("/login")
@@ -65,36 +64,36 @@ public class AuthController {
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Invalid email or password"));
+                    .body(ApiError.of("UNAUTHORIZED", "Incorrect email or password."));
         }
 
-        String token = jwtService.generateToken(user);
-        return ResponseEntity.ok(new AuthResponse(token, UserSummary.from(user)));
+        JwtService.IssuedToken issued = jwtService.issueToken(user);
+        return ResponseEntity.ok(new AuthResponse(issued.token(), issued.expiresAt(), UserSummary.from(user)));
     }
 
     @GetMapping("/me")
     public ResponseEntity<?> me(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Authentication required"));
+                    .body(ApiError.of("UNAUTHORIZED", "Authentication required."));
         }
 
         User user = userRepository.findByEmail(authentication.getName()).orElse(null);
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Authentication required"));
+                    .body(ApiError.of("UNAUTHORIZED", "Authentication required."));
         }
 
         return ResponseEntity.ok(UserSummary.from(user));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationErrors(MethodArgumentNotValidException ex) {
-        Map<String, String> fieldErrors = new LinkedHashMap<>();
-        ex.getBindingResult().getFieldErrors()
-                .forEach(err -> fieldErrors.putIfAbsent(err.getField(), err.getDefaultMessage()));
+    public ResponseEntity<ApiError> handleValidationErrors(MethodArgumentNotValidException ex) {
+        List<ApiError.FieldError> fieldErrors = ex.getBindingResult().getFieldErrors().stream()
+                .map(err -> new ApiError.FieldError(err.getField(), err.getDefaultMessage()))
+                .toList();
         return ResponseEntity.badRequest()
-                .body(Map.of("error", "Validation failed", "fields", fieldErrors));
+                .body(new ApiError("VALIDATION_FAILED", "Check the highlighted fields.", fieldErrors));
     }
 
     private static String normalizeEmail(String email) {
