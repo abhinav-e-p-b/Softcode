@@ -33,16 +33,25 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
+    public record IssuedToken(String token, Instant expiresAt) {
+    }
+
     public String generateToken(User user) {
+        return issueToken(user).token();
+    }
+
+    public IssuedToken issueToken(User user) {
         Instant now = Instant.now();
-        return Jwts.builder()
+        Instant expiresAt = now.plusMillis(expirationMs);
+        String token = Jwts.builder()
                 .subject(user.getEmail())
                 .claim("userId", user.getUserId().toString())
                 .claim("role", user.getRole())
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plusMillis(expirationMs)))
+                .expiration(Date.from(expiresAt))
                 .signWith(signingKey)
                 .compact();
+        return new IssuedToken(token, expiresAt);
     }
 
     public String extractEmail(String token) {
