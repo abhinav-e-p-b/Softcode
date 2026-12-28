@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   Badge,
   Button,
@@ -19,12 +19,18 @@ import { useToast } from "../hooks/useToast";
 import { ApiError, USE_MOCK_API } from "../lib/api";
 import { TASKFLOW_EXPECTED_FILES } from "../mocks/dashboardMock";
 import { fetchChallengeById, submitCodeZip } from "../services/challengeService";
+import {
+  fetchGitHubOAuthStatus,
+  startGitHubOAuth,
+} from "../services/githubService";
+import type { GitHubConnectionStatus } from "../services/githubService";
 import type { ChallengeDetail } from "../types/dashboard";
 
 const MAX_ZIP_BYTES = 10 * 1024 * 1024; // 10 MB (matches backend application.properties)
 
 export default function SubmissionWorkspacePage() {
   const { id = "" } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -37,6 +43,13 @@ export default function SubmissionWorkspacePage() {
   const [notes, setNotes] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const [githubStatus, setGithubStatus] =
+    useState<GitHubConnectionStatus | null>(null);
+  const [githubState, setGithubState] = useState<
+    "not_connected" | "connecting" | "connected" | "denied" | "failed"
+  >("not_connected");
+  const [githubError, setGithubError] = useState<string | null>(null);
 
   const handleRetry = () => {
     setLoading(true);
@@ -64,6 +77,64 @@ export default function SubmissionWorkspacePage() {
       active = false;
     };
   }, [id, reloadKey]);
+
+  useEffect(() => {
+    let active = true;
+    const callbackOutcome = searchParams.get("github");
+
+    fetchGitHubOAuthStatus()
+      .then((status) => {
+        if (!active) return;
+        setGithubStatus(status);
+        if (status.connected && status.user) {
+          setGithubState("connected");
+          setGithubError(null);
+        } else if (callbackOutcome === "denied") {
+          setGithubState("denied");
+          setGithubError("GitHub authorization was denied.");
+        } else if (callbackOutcome === "error") {
+          setGithubState("failed");
+          setGithubError("GitHub authorization failed. Please try again.");
+        } else if (callbackOutcome === "success") {
+          setGithubState("failed");
+          setGithubError(
+            "GitHub authorization returned, but the backend did not confirm an active connection.",
+          );
+        } else {
+          setGithubState("not_connected");
+          setGithubError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setGithubState("failed");
+        setGithubError(
+          err instanceof ApiError
+            ? err.payload.message
+            : "Could not check GitHub connection status.",
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [searchParams]);
+
+  const handleConnectGitHub = async () => {
+    setGithubError(null);
+    setGithubState("connecting");
+    try {
+      const result = await startGitHubOAuth();
+      window.location.assign(result.authorizationUrl);
+    } catch (err) {
+      setGithubState("failed");
+      setGithubError(
+        err instanceof ApiError
+          ? err.payload.message
+          : "Failed to start GitHub authorization.",
+      );
+    }
+  };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
@@ -266,15 +337,78 @@ export default function SubmissionWorkspacePage() {
               </Card>
 
               <Card header="GitHub repository">
-                <div className="flex items-start gap-2.5 text-sm text-muted">
-                  <GitBranch
-                    className="mt-0.5 h-5 w-5 shrink-0 text-secondary"
-                    aria-hidden="true"
-                  />
-                  <p className="text-xs leading-relaxed">
-                    Read-only GitHub repository connection is planned for{" "}
-                    <strong>Phase 2</strong>. Use ZIP upload above for Phase 1.
-                  </p>
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-start gap-2.5 text-sm text-muted">
+                    <GitBranch
+                      className="mt-0.5 h-5 w-5 shrink-0 text-secondary"
+                      aria-hidden="true"
+                    />
+                    <div className="flex flex-col gap-1 text-xs leading-relaxed">
+                      {githubState === "connected" && githubStatus?.user ? (
+                        <>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge tone="success">Connected</Badge>
+                            <a
+                              href={githubStatus.user.htmlUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-bold text-secondary hover:underline"
+                            >
+                              @{githubStatus.user.login}
+                            </a>
+                          </div>
+                          <p className="text-muted">
+                            {githubStatus.persistenceNote}
+                          </p>
+                        </>
+                      ) : githubState === "connecting" ? (
+                        <p className="font-semibold text-fg">
+                          Redirecting to GitHub for authorization...
+                        </p>
+                      ) : (
+                        <>
+                          <p>
+                            Connect your GitHub account with OAuth to link
+                            repositories. You can continue using ZIP upload
+                            above at any time.
+                          </p>
+                          {githubStatus && !githubStatus.configured && (
+                            <p className="text-xs text-muted">
+                              OAuth credentials not configured yet (
+                              {githubStatus.missingConfiguration.join(", ")}).
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {(githubState === "denied" || githubState === "failed") &&
+                    githubError && (
+                      <div
+                        role="alert"
+                        className="rounded-[3px] border-2 border-danger bg-danger/15 px-3 py-2 text-xs font-semibold text-fg"
+                      >
+                        {githubError}
+                      </div>
+                    )}
+
+                  {githubState !== "connected" && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      disabled={
+                        githubState === "connecting" ||
+                        (githubStatus !== null && !githubStatus.configured)
+                      }
+                      onClick={handleConnectGitHub}
+                    >
+                      {githubState === "connecting"
+                        ? "Connecting to GitHub..."
+                        : "Connect GitHub"}
+                    </Button>
+                  )}
                 </div>
               </Card>
             </div>

@@ -10,8 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -209,6 +212,52 @@ class AnalysisControllerTest {
     }
 
     @Test
+    void analyzesActualTaskFlowSampleProjectUploadedAsZip() throws Exception {
+        byte[] zipBytes = zipDirectory(Path.of("..", "samples", "taskflow"));
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "taskflow.zip",
+                "application/zip",
+                zipBytes
+        );
+
+        MvcResult result = mockMvc.perform(multipart("/api/challenges/{id}/analyses", codeChallenge.getChallengeId())
+                        .file(file)
+                        .header(HttpHeaders.AUTHORIZATION, ownerToken))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.type").value("CODE"))
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.score").value(70))
+                .andExpect(jsonPath("$.summary.pass").value(1))
+                .andExpect(jsonPath("$.summary.concern").value(1))
+                .andExpect(jsonPath("$.summary.unknown").value(0))
+                .andReturn();
+
+        String runId = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+
+        MvcResult findingsResult = mockMvc.perform(get("/api/analyses/{runId}/findings", runId)
+                        .header(HttpHeaders.AUTHORIZATION, ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.items[0].ruleId").value("ARCH-01"))
+                .andExpect(jsonPath("$.items[0].status").value("PASS"))
+                .andExpect(jsonPath("$.items[1].ruleId").value("ARCH-02"))
+                .andExpect(jsonPath("$.items[1].status").value("CONCERN"))
+                .andExpect(jsonPath("$.items[1].evidence[0].file")
+                        .value("src/main/java/com/taskflow/controller/TaskController.java"))
+                .andExpect(jsonPath("$.items[1].evidence[0].startLine").value(23))
+                .andReturn();
+
+        String arch02Id = JsonPath.read(findingsResult.getResponse().getContentAsString(), "$.items[1].id");
+        assertThat(arch02Id).isNotBlank();
+
+        mockMvc.perform(post("/api/analyses/{runId}/findings/{findingId}/explanation", runId, arch02Id)
+                        .header(HttpHeaders.AUTHORIZATION, ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.source").value("STUB"));
+    }
+
+    @Test
     void validationAndNotFoundErrorsMatchContract() throws Exception {
         MockMultipartFile nonZip = new MockMultipartFile("file", "notes.txt", "text/plain", "hello".getBytes());
         mockMvc.perform(multipart("/api/challenges/{id}/analyses", codeChallenge.getChallengeId())
@@ -257,6 +306,22 @@ class AnalysisControllerTest {
                     public class TaskRepository {
                     }
                     """);
+        }
+        return baos.toByteArray();
+    }
+
+    private static byte[] zipDirectory(Path root) throws IOException {
+        Path normalizedRoot = root.toAbsolutePath().normalize();
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (ZipOutputStream zos = new ZipOutputStream(baos);
+             Stream<Path> walk = Files.walk(normalizedRoot)) {
+            List<Path> files = walk.filter(Files::isRegularFile).sorted().toList();
+            for (Path file : files) {
+                String entryName = normalizedRoot.relativize(file).toString().replace('\\', '/');
+                zos.putNextEntry(new ZipEntry(entryName));
+                Files.copy(file, zos);
+                zos.closeEntry();
+            }
         }
         return baos.toByteArray();
     }

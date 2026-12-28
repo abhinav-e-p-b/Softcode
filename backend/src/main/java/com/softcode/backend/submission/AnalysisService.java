@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.softcode.backend.ai.AiExplanationService;
 import com.softcode.backend.ai.ExplanationResponse;
 import com.softcode.backend.analysis.ArchitectureDocument;
-import com.softcode.backend.analysis.StaticCodeAnalyzer;
+import com.softcode.backend.analysis.StaticAnalysisService;
 import com.softcode.backend.model.AnalysisRun;
 import com.softcode.backend.model.Challenge;
 import com.softcode.backend.model.User;
@@ -42,16 +42,18 @@ public class AnalysisService {
 
     private final AnalysisRunRepository analysisRunRepository;
     private final AiExplanationService aiExplanationService;
-    private final StaticCodeAnalyzer staticCodeAnalyzer = new StaticCodeAnalyzer();
+    private final StaticAnalysisService staticAnalysisService;
     private final CodeRuleEvaluator codeRuleEvaluator = new CodeRuleEvaluator();
     private final DesignRuleEvaluator designRuleEvaluator = new DesignRuleEvaluator();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public AnalysisService(
             AnalysisRunRepository analysisRunRepository,
-            AiExplanationService aiExplanationService) {
+            AiExplanationService aiExplanationService,
+            StaticAnalysisService staticAnalysisService) {
         this.analysisRunRepository = analysisRunRepository;
         this.aiExplanationService = aiExplanationService;
+        this.staticAnalysisService = staticAnalysisService;
     }
 
     public AnalysisRunResponse submitCodeAnalysis(User user, Challenge challenge, MultipartFile file) {
@@ -65,8 +67,8 @@ public class AnalysisService {
             tempDir = Files.createTempDirectory("softcode-upload-");
             extractZipSafely(file, tempDir);
 
-            ArchitectureDocument document = staticCodeAnalyzer.analyzeProject(projectName, tempDir);
-            String architectureJson = staticCodeAnalyzer.toJson(document);
+            ArchitectureDocument document = staticAnalysisService.analyzeProject(projectName, tempDir);
+            String architectureJson = staticAnalysisService.toJson(document);
             ArchitectureModel model = objectMapper.readValue(architectureJson, ArchitectureModel.class);
             EvaluationResult result = codeRuleEvaluator.evaluateAll(model);
 

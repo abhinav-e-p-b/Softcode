@@ -35,3 +35,14 @@ Static-analysis module for SoftCode (owned by Haku).
 - Implemented `ArchitectureDocument`, `ArchitectureJsonBuilder`, and `StaticCodeAnalyzer` under `backend/src/main/java/com/softcode/backend/analysis/`.
 - Emits schema-compliant `0.1` Architecture JSON with stable component IDs (`C1`, `C2`, ...) and `evidence` (`file`, `startLine`, `endLine`, `detail`) on every relationship.
 - Verified with `StaticCodeAnalyzerTest` including exact comparison against `taskflow-expected-architecture.json` and end-to-end evaluation with `CodeRuleEvaluator` (`ARCH-01 = PASS`, `ARCH-02 = CONCERN` on `TaskController.java:23`, score `70`).
+
+## Day 7: Fix Output to Match Schema; Handle Parse Errors
+
+- Preserved Architecture JSON schema version `0.1` with Draft 2020-12 validation (`com.networknt:json-schema-validator:3.0.9`) and `formatAssertionsEnabled(true)`.
+- Verified edge cases in `StaticAnalysisServiceTest`: valid project output, empty Java file handling, mixed valid + invalid Java files continuing without crashing while recording `metadata.parseErrors`, missing directory error (`IllegalArgumentException`), and invalid JSON failing schema validation.
+
+## Day 8: Expose Parser as a Service Method with Tests
+
+- Added Spring `@Service` [StaticAnalysisService.java](../backend/src/main/java/com/softcode/backend/analysis/StaticAnalysisService.java) wrapping `StaticCodeAnalyzer` (`analyzeProject`, `analyzeProjectToJson`, `toJson`).
+- Wired `StaticAnalysisService` into `AnalysisService` via constructor injection so `POST /api/challenges/{challengeId}/analyses` invokes the parser service directly before running `CodeRuleEvaluator`.
+- Added unit and rule-integration tests in [StaticAnalysisServiceTest.java](../backend/src/test/java/com/softcode/backend/analysis/StaticAnalysisServiceTest.java).
