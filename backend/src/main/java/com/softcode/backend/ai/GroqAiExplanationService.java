@@ -18,6 +18,8 @@ import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * {@link AiExplanationService} backed by Groq's OpenAI-compatible {@code /chat/completions} endpoint.
@@ -47,6 +49,7 @@ public class GroqAiExplanationService implements AiExplanationService {
     private final Duration timeout;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
+    private final Map<UUID, ExplanationResponse> aiResponseCache = new ConcurrentHashMap<>();
 
     public GroqAiExplanationService(
             StubAiExplanationService fallbackService,
@@ -65,6 +68,13 @@ public class GroqAiExplanationService implements AiExplanationService {
 
     @Override
     public ExplanationResponse explain(Finding finding) {
+        if (finding.id() != null) {
+            ExplanationResponse cached = aiResponseCache.get(finding.id());
+            if (cached != null) {
+                return cached;
+            }
+        }
+
         if (apiKey.isEmpty()) {
             log.debug("GROQ_API_KEY is not configured; returning STUB explanation for {}", finding.ruleId());
             return fallbackService.explain(finding);
@@ -86,7 +96,11 @@ public class GroqAiExplanationService implements AiExplanationService {
                 return fallbackService.explain(finding);
             }
 
-            return parseResponse(finding, response.body());
+            ExplanationResponse parsed = parseResponse(finding, response.body());
+            if (parsed.source() == Source.AI && finding.id() != null) {
+                aiResponseCache.put(finding.id(), parsed);
+            }
+            return parsed;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             log.warn("Groq API call interrupted for {}; falling back to STUB", finding.ruleId());

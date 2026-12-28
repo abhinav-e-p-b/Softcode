@@ -11,8 +11,43 @@ import type {
   FindingsListResponse,
 } from "../types/findings";
 
+export type DesignNodeType =
+  | "LOAD_BALANCER"
+  | "APP_INSTANCE"
+  | "DATABASE"
+  | "CACHE";
+
+export interface DesignSubmission {
+  nodes: Array<{ id: string; type: DesignNodeType }>;
+  edges: Array<{ source: string; target: string }>;
+}
+
 function delay(ms = 250) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+export async function submitDesign(
+  challengeId: string,
+  design: DesignSubmission,
+): Promise<AnalysisRunResponse> {
+  if (!USE_MOCK_API) {
+    return apiFetch<AnalysisRunResponse>(`/challenges/${challengeId}/designs`, {
+      method: "POST",
+      body: JSON.stringify(design),
+    });
+  }
+  await delay(400);
+  const now = new Date().toISOString();
+  return {
+    id: "aaaaaaaa-0000-4000-8000-000000000003",
+    challengeId,
+    type: "DESIGN",
+    status: "COMPLETED",
+    startedAt: now,
+    completedAt: now,
+    failureMessage: null,
+    summary: { pass: 1, concern: 1, unknown: 0 },
+  };
 }
 
 export async function fetchAnalysisRun(

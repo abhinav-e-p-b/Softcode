@@ -16,6 +16,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -106,6 +107,45 @@ class GroqAiExplanationServiceTest {
 
         assertEquals(finding.id(), response.findingId());
         assertEquals(Source.STUB, response.source());
+    }
+
+    @Test
+    void cachesSuccessfulAiResponsePerFindingId() throws IOException {
+        AtomicInteger callCount = new AtomicInteger(0);
+        String body = """
+                {
+                  "choices": [
+                    {
+                      "message": {
+                        "content": "{\\"explanation\\":\\"Cached explanation.\\",\\"recommendation\\":\\"Cached recommendation.\\"}"
+                      }
+                    }
+                  ]
+                }
+                """;
+        server = HttpServer.create(new InetSocketAddress(0), 0);
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        server.createContext("/chat/completions", exchange -> {
+            callCount.incrementAndGet();
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+        server.start();
+        String baseUrl = "http://localhost:" + server.getAddress().getPort();
+
+        GroqAiExplanationService service = new GroqAiExplanationService(
+                fallback, baseUrl, "test-key", "openai/gpt-oss-20b", 5);
+        Finding finding = sampleArch02Finding();
+
+        ExplanationResponse first = service.explain(finding);
+        ExplanationResponse second = service.explain(finding);
+
+        assertEquals(1, callCount.get());
+        assertEquals(Source.AI, first.source());
+        assertEquals(first, second);
     }
 
     private String startMockServer(int statusCode, String responseBody) throws IOException {
