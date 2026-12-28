@@ -1,4 +1,4 @@
-import { USE_MOCK_API, apiFetch } from "../lib/api";
+import { ApiError, USE_MOCK_API, apiFetch } from "../lib/api";
 
 export interface GitHubUserInfo {
   id: number;
@@ -47,6 +47,13 @@ export async function fetchGitHubOAuthStatus(): Promise<GitHubConnectionStatus> 
 export async function startGitHubOAuth(
   challengeId?: string,
 ): Promise<GitHubAuthorizationStart> {
+  if (USE_MOCK_API) {
+    throw new ApiError(400, {
+      code: "VALIDATION_FAILED",
+      message:
+        "GitHub OAuth is unavailable in mock mode. Set VITE_USE_MOCK_API=false in frontend/.env.local to connect to the backend.",
+    });
+  }
   return apiFetch<GitHubAuthorizationStart>("/github/oauth/start", {
     method: "POST",
     body: JSON.stringify(challengeId ? { challengeId } : {}),
