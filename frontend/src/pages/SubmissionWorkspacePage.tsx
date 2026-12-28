@@ -124,7 +124,7 @@ export default function SubmissionWorkspacePage() {
     setGithubError(null);
     setGithubState("connecting");
     try {
-      const result = await startGitHubOAuth();
+      const result = await startGitHubOAuth(challenge?.id ?? id);
       window.location.assign(result.authorizationUrl);
     } catch (err) {
       setGithubState("failed");

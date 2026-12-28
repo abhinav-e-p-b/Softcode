@@ -31,6 +31,11 @@ public final class GitHubOAuthResponse {
     ) {
     }
 
+    public record AuthorizationStartRequest(
+            String challengeId
+    ) {
+    }
+
     public record AuthorizationStart(
             String authorizationUrl,
             String state,
@@ -43,6 +48,12 @@ public final class GitHubOAuthResponse {
             String message,
             GitHubUserInfo user,
             boolean accessTokenExposed
+    ) {
+    }
+
+    public record CallbackRedirect(
+            String outcome,
+            String challengeId
     ) {
     }
 }

@@ -44,8 +44,11 @@ export async function fetchGitHubOAuthStatus(): Promise<GitHubConnectionStatus> 
   return apiFetch<GitHubConnectionStatus>("/github/oauth/status");
 }
 
-export async function startGitHubOAuth(): Promise<GitHubAuthorizationStart> {
+export async function startGitHubOAuth(
+  challengeId?: string,
+): Promise<GitHubAuthorizationStart> {
   return apiFetch<GitHubAuthorizationStart>("/github/oauth/start", {
     method: "POST",
+    body: JSON.stringify(challengeId ? { challengeId } : {}),
   });
 }

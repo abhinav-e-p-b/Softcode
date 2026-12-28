@@ -1,6 +1,7 @@
 package com.softcode.backend.github;
 
 import com.softcode.backend.github.GitHubOAuthResponse.AuthorizationStart;
+import com.softcode.backend.github.GitHubOAuthResponse.CallbackRedirect;
 import com.softcode.backend.github.GitHubOAuthResponse.CallbackStatus;
 import com.softcode.backend.github.GitHubOAuthResponse.ConnectionStatus;
 import com.softcode.backend.github.GitHubOAuthResponse.GitHubUserInfo;
@@ -62,16 +63,21 @@ public class GitHubOAuthService {
     }
 
     public AuthorizationStart startAuthorization(UUID userId) {
+        return startAuthorization(userId, null);
+    }
+
+    public AuthorizationStart startAuthorization(UUID userId, String challengeId) {
         List<String> missing = missingConfigurationKeys();
         if (!missing.isEmpty()) {
             throw new IllegalStateException(
                     "GitHub OAuth is not configured. Missing environment variables: " + String.join(", ", missing));
         }
 
+        UUID validatedChallengeId = parseChallengeId(challengeId);
         purgeExpiredStates();
         String state = generateStateToken();
         Instant expiresAt = Instant.now().plus(STATE_TTL);
-        pendingStates.put(state, new PendingState(userId, expiresAt));
+        pendingStates.put(state, new PendingState(userId, validatedChallengeId, expiresAt));
 
         String authorizationUrl = UriComponentsBuilder.fromUriString(properties.getAuthorizeUrl())
                 .queryParam("client_id", properties.getClientId())
@@ -83,6 +89,43 @@ public class GitHubOAuthService {
                 .toUriString();
 
         return new AuthorizationStart(authorizationUrl, state, expiresAt);
+    }
+
+    public CallbackRedirect processCallbackForRedirect(String code, String state, String error) {
+        if (error != null && !error.isBlank()) {
+            UUID challengeId = null;
+            if (state != null && !state.isBlank()) {
+                PendingState removed = pendingStates.remove(state);
+                if (removed != null && !Instant.now().isAfter(removed.expiresAt())) {
+                    challengeId = removed.challengeId();
+                }
+            }
+            return new CallbackRedirect("denied", challengeId == null ? null : challengeId.toString());
+        }
+
+        if (code == null || code.isBlank() || state == null || state.isBlank()) {
+            return new CallbackRedirect("error", null);
+        }
+
+        purgeExpiredStates();
+        PendingState pending = pendingStates.remove(state);
+        if (pending == null || Instant.now().isAfter(pending.expiresAt())) {
+            return new CallbackRedirect("error", null);
+        }
+
+        String challengeId = pending.challengeId() == null ? null : pending.challengeId().toString();
+        if (!properties.isConfigured()) {
+            return new CallbackRedirect("error", challengeId);
+        }
+
+        try {
+            String accessToken = gitHubOAuthClient.exchangeCodeForToken(code);
+            GitHubUserInfo userInfo = gitHubOAuthClient.fetchUserProfile(accessToken);
+            connectionsByUserId.put(pending.userId(), new StoredConnection(accessToken, userInfo, Instant.now()));
+            return new CallbackRedirect("success", challengeId);
+        } catch (RuntimeException ex) {
+            return new CallbackRedirect("error", challengeId);
+        }
     }
 
     public CallbackStatus handleCallback(String code, String state, String error) {
@@ -146,11 +189,26 @@ public class GitHubOAuthService {
         pendingStates.entrySet().removeIf(entry -> now.isAfter(entry.getValue().expiresAt()));
     }
 
-    void seedPendingStateForTest(String state, UUID userId, Instant expiresAt) {
-        pendingStates.put(state, new PendingState(userId, expiresAt));
+    private static UUID parseChallengeId(String challengeId) {
+        if (challengeId == null || challengeId.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(challengeId.trim());
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Invalid challengeId format; expected a UUID.");
+        }
     }
 
-    private record PendingState(UUID userId, Instant expiresAt) {
+    void seedPendingStateForTest(String state, UUID userId, Instant expiresAt) {
+        pendingStates.put(state, new PendingState(userId, null, expiresAt));
+    }
+
+    void seedPendingStateForTest(String state, UUID userId, UUID challengeId, Instant expiresAt) {
+        pendingStates.put(state, new PendingState(userId, challengeId, expiresAt));
+    }
+
+    private record PendingState(UUID userId, UUID challengeId, Instant expiresAt) {
     }
 
     private record StoredConnection(String accessToken, GitHubUserInfo user, Instant connectedAt) {

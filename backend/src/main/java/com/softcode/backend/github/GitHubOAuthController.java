@@ -3,6 +3,8 @@ package com.softcode.backend.github;
 import com.softcode.backend.auth.ApiError;
 import com.softcode.backend.github.GitHubOAuthClient.GitHubOAuthExchangeException;
 import com.softcode.backend.github.GitHubOAuthResponse.AuthorizationStart;
+import com.softcode.backend.github.GitHubOAuthResponse.AuthorizationStartRequest;
+import com.softcode.backend.github.GitHubOAuthResponse.CallbackRedirect;
 import com.softcode.backend.github.GitHubOAuthResponse.ConnectionStatus;
 import com.softcode.backend.model.User;
 import com.softcode.backend.repository.UserRepository;
@@ -13,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,12 +56,15 @@ public class GitHubOAuthController {
     }
 
     @PostMapping("/start")
-    public ResponseEntity<?> startAuthorization(Authentication authentication) {
+    public ResponseEntity<?> startAuthorization(
+            Authentication authentication,
+            @RequestBody(required = false) AuthorizationStartRequest request) {
         User user = resolveUser(authentication);
         if (user == null) {
             return unauthorized();
         }
-        AuthorizationStart response = gitHubOAuthService.startAuthorization(user.getUserId());
+        String challengeId = request == null ? null : request.challengeId();
+        AuthorizationStart response = gitHubOAuthService.startAuthorization(user.getUserId(), challengeId);
         return ResponseEntity.ok(response);
     }
 
@@ -67,25 +73,14 @@ public class GitHubOAuthController {
             @RequestParam(value = "code", required = false) String code,
             @RequestParam(value = "state", required = false) String state,
             @RequestParam(value = "error", required = false) String error) {
-        String outcome;
-        if (error != null && !error.isBlank()) {
-            try {
-                gitHubOAuthService.handleCallback(code, state, error);
-            } catch (IllegalArgumentException ignored) {
-                // State cleanup completed; redirect user with denied outcome.
-            }
-            outcome = "denied";
-        } else {
-            try {
-                gitHubOAuthService.handleCallback(code, state, null);
-                outcome = "success";
-            } catch (IllegalArgumentException | IllegalStateException | GitHubOAuthExchangeException ex) {
-                outcome = "error";
-            }
-        }
+        CallbackRedirect result = gitHubOAuthService.processCallbackForRedirect(code, state, error);
 
-        URI redirectTarget = UriComponentsBuilder.fromUriString(properties.getFrontendRedirectUri())
-                .replaceQueryParam("github", outcome)
+        UriComponentsBuilder redirectBuilder = UriComponentsBuilder.fromUriString(properties.getFrontendRedirectUri());
+        if (result.challengeId() != null) {
+            redirectBuilder.replacePath("/questions/" + result.challengeId() + "/workspace");
+        }
+        URI redirectTarget = redirectBuilder
+                .replaceQueryParam("github", result.outcome())
                 .build()
                 .encode()
                 .toUri();

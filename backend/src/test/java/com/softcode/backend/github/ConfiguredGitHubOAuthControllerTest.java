@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -19,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -170,5 +172,76 @@ class ConfiguredGitHubOAuthControllerTest {
                         .param("state", state))
                 .andExpect(status().isFound())
                 .andExpect(header().string(HttpHeaders.LOCATION, "http://localhost:5173?github=error"));
+    }
+
+    @Test
+    void callbackWithChallengeIdRedirectsBackToSameWorkspaceForSuccessDeniedAndError() throws Exception {
+        UUID challengeId = UUID.randomUUID();
+        String expectedBase = "http://localhost:5173/questions/" + challengeId + "/workspace";
+
+        when(gitHubOAuthClient.exchangeCodeForToken("ws-ok")).thenReturn(TEST_TOKEN);
+        when(gitHubOAuthClient.fetchUserProfile(TEST_TOKEN))
+                .thenReturn(new GitHubUserInfo(101L, "octo-student", "https://github.com/octo-student"));
+
+        // Success redirect preserves challengeId and exposes no secrets/tokens/code
+        MvcResult startOk = mockMvc.perform(post("/api/github/oauth/start")
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"challengeId\":\"" + challengeId + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String okState = JsonPath.read(startOk.getResponse().getContentAsString(), "$.state");
+
+        MvcResult okCallback = mockMvc.perform(get("/api/github/oauth/callback")
+                        .param("code", "ws-ok")
+                        .param("state", okState))
+                .andExpect(status().isFound())
+                .andExpect(header().string(HttpHeaders.LOCATION, expectedBase + "?github=success"))
+                .andReturn();
+        String okLocation = okCallback.getResponse().getHeader(HttpHeaders.LOCATION);
+        assertTrue(okLocation != null && !okLocation.contains(TEST_TOKEN) && !okLocation.contains(TEST_SECRET)
+                && !okLocation.contains("ws-ok"));
+
+        // Denied redirect preserves challengeId
+        MvcResult startDenied = mockMvc.perform(post("/api/github/oauth/start")
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"challengeId\":\"" + challengeId + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String deniedState = JsonPath.read(startDenied.getResponse().getContentAsString(), "$.state");
+
+        mockMvc.perform(get("/api/github/oauth/callback")
+                        .param("error", "access_denied")
+                        .param("state", deniedState))
+                .andExpect(status().isFound())
+                .andExpect(header().string(HttpHeaders.LOCATION, expectedBase + "?github=denied"));
+
+        // Failed token exchange redirect preserves challengeId
+        when(gitHubOAuthClient.exchangeCodeForToken("ws-fail"))
+                .thenThrow(new GitHubOAuthExchangeException("token exchange failed"));
+        MvcResult startFail = mockMvc.perform(post("/api/github/oauth/start")
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"challengeId\":\"" + challengeId + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String failState = JsonPath.read(startFail.getResponse().getContentAsString(), "$.state");
+
+        mockMvc.perform(get("/api/github/oauth/callback")
+                        .param("code", "ws-fail")
+                        .param("state", failState))
+                .andExpect(status().isFound())
+                .andExpect(header().string(HttpHeaders.LOCATION, expectedBase + "?github=error"));
+    }
+
+    @Test
+    void startRejectsNonUuidChallengeIdToPreventOpenRedirect() throws Exception {
+        mockMvc.perform(post("/api/github/oauth/start")
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"challengeId\":\"https://evil.example/phish\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
     }
 }
