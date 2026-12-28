@@ -1,0 +1,722 @@
+/*
+ * Original SoftCode "Static Analyzer Deck" & dark starry showcase styles.
+ * Retro hardware concept inspired by Uiverse.io by Praashoo7:
+ * https://uiverse.io/Praashoo7/jolly-bulldog-31 (MIT License, Copyright (c) Praashoo7)
+ *
+ * All classes scoped with .sc-deck-* / .sc-star-* / .sc-quote-* to avoid collisions.
+ */
+
+/* ---------- Deep dark starry bottom showcase ---------- */
+.sc-star-stage {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+      circle at 50% 42%,
+      rgba(22, 170, 255, 0.12) 0%,
+      rgba(5, 8, 24, 0.96) 52%,
+      #02040d 100%
+    ),
+    #03050f;
+  border: 2px solid #2a364d;
+  border-radius: 3px;
+  box-shadow: 0 3px 0 0 #02040c;
+}
+
+.sc-star-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(61, 77, 107, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(61, 77, 107, 0.16) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle at 50% 48%, black 18%, transparent 82%);
+  pointer-events: none;
+}
+
+.sc-stars-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sc-star {
+  position: absolute;
+  border-radius: 1px;
+  animation: sc-star-twinkle 3.2s ease-in-out infinite;
+}
+
+.sc-star-sm {
+  width: 2px;
+  height: 2px;
+}
+
+.sc-star-md {
+  width: 3px;
+  height: 3px;
+}
+
+.sc-star-lg {
+  width: 4px;
+  height: 4px;
+}
+
+.sc-star-white {
+  background: #f5f7fa;
+  box-shadow: 0 0 8px 1px rgba(245, 247, 250, 0.7);
+}
+
+.sc-star-blue {
+  background: #16aaff;
+  box-shadow: 0 0 10px 2px rgba(22, 170, 255, 0.65);
+}
+
+.sc-star-yellow {
+  background: #facc15;
+  box-shadow: 0 0 10px 2px rgba(250, 204, 21, 0.6);
+}
+
+/* ---------- Analyzer Deck ---------- */
+.sc-deck-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-deck-chassis {
+  width: 330px;
+  max-width: 100%;
+  padding: 12px 14px 10px;
+  background: #131a2b;
+  border: 2px solid #3d4d6b;
+  border-radius: 6px;
+  box-shadow:
+    0 6px 0 0 #02040c,
+    0 0 36px rgba(22, 170, 255, 0.14),
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-deck-screw-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sc-deck-screw {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #050818;
+  background: #9aa6bf;
+  color: #050818;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.sc-deck-label {
+  background: #e8eef8;
+  color: #0b1020;
+  border: 2px solid #050818;
+  border-radius: 4px;
+  overflow: hidden;
+  clip-path: polygon(4% 0, 96% 0, 100% 12%, 100% 100%, 0 100%, 0 12%);
+}
+
+.sc-deck-label-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.sc-deck-label-tag {
+  background: #0b1020;
+  color: #facc15;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 9px;
+}
+
+.sc-deck-rule-line {
+  height: 1.5px;
+  margin: 0 12px 4px;
+  background: rgba(11, 16, 32, 0.28);
+}
+
+.sc-deck-band {
+  background: #facc15;
+  border-top: 2px solid #050818;
+  border-bottom: 2px solid #050818;
+  padding: 8px 10px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-deck-window {
+  width: 100%;
+  background: #050818;
+  border: 2px solid #1e2637;
+  border-radius: 999px;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-deck-reel-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.sc-deck-reel {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px dashed #f5f7fa;
+  box-shadow:
+    0 0 0 2px #16aaff,
+    inset 0 0 0 5px #1e2637;
+  animation: sc-deck-spin 2.4s linear infinite;
+}
+
+.sc-deck-reel-rule {
+  animation-direction: reverse;
+  animation-duration: 3s;
+}
+
+.sc-deck-reel-name {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  color: #9aa6bf;
+  letter-spacing: 0.08em;
+}
+
+.sc-deck-ribbon {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  background: #1e2637;
+  border: 1.5px solid #3d4d6b;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sc-deck-pulse {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #16aaff 45%,
+    #facc15 62%,
+    transparent
+  );
+  animation: sc-deck-scan 1.8s ease-in-out infinite;
+}
+
+.sc-deck-strip {
+  background: #1e2637;
+  color: #f5f7fa;
+  padding: 4px 10px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.sc-deck-slot-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.sc-deck-slot {
+  width: 72%;
+  background: #1e2637;
+  border: 2px solid #050818;
+  border-bottom-width: 3px;
+  clip-path: polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%);
+  padding: 8px 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-deck-leds {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-deck-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #050818;
+  animation: sc-deck-blink 1.6s ease-in-out infinite;
+}
+
+.sc-deck-led-green {
+  background: #84cc16;
+  color: #84cc16;
+  animation-delay: 0s;
+}
+
+.sc-deck-led-yellow {
+  background: #facc15;
+  color: #facc15;
+  animation-delay: 0.35s;
+}
+
+.sc-deck-led-blue {
+  background: #16aaff;
+  color: #16aaff;
+  animation-delay: 0.7s;
+}
+
+.sc-deck-vents {
+  display: flex;
+  gap: 4px;
+}
+
+.sc-deck-vent {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #050818;
+  border: 1px solid #3d4d6b;
+}
+
+/* ---------- Glowing blinking rotating quote ---------- */
+.sc-quote-stage {
+  text-shadow:
+    0 0 18px rgba(250, 204, 21, 0.28),
+    0 0 4px rgba(245, 247, 250, 0.25);
+  animation: sc-quote-in 0.45s ease-out both;
+}
+
+.sc-cursor-blink {
+  animation: sc-cursor 1s steps(2, start) infinite;
+}
+
+@keyframes sc-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes sc-deck-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sc-deck-scan {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+@keyframes sc-deck-blink {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 10px currentColor;
+  }
+}
+
+@keyframes sc-quote-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sc-cursor {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Bottom edge pixel runner track (original SoftCode sprite) ---------- */
+.sc-runner-track {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  overflow: hidden;
+  pointer-events: none;
+  margin-top: auto;
+}
+
+.sc-runner-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #2a364d 0px,
+      #2a364d 18px,
+      #131a2b 18px,
+      #131a2b 20px
+    );
+  border-top: 2px solid #3d4d6b;
+}
+
+.sc-runner-mover {
+  position: absolute;
+  bottom: 10px;
+  left: -40px;
+  animation: sc-runner-across 9s linear infinite;
+}
+
+.sc-runner-hop {
+  animation: sc-runner-hop 9s ease-in-out infinite;
+}
+
+.sc-runner-sprite {
+  display: block;
+  width: 28px;
+  height: 28px;
+  animation: sc-runner-bob 0.28s steps(2, end) infinite;
+}
+
+.sc-runner-leg-a {
+  animation: sc-leg-a 0.28s steps(1, end) infinite;
+}
+
+.sc-runner-leg-b {
+  animation: sc-leg-b 0.28s steps(1, end) infinite;
+}
+
+.sc-runner-block {
+  position: absolute;
+  bottom: 10px;
+  left: 52%;
+  width: 14px;
+  height: 14px;
+  background: #facc15;
+  border: 2px solid #050818;
+  box-shadow: inset 0 -2px 0 #b48806;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1;
+}
+
+@keyframes sc-runner-across {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(100vw + 80px));
+  }
+}
+
+@keyframes sc-runner-hop {
+  0%,
+  44%,
+  56%,
+  100% {
+    transform: translateY(0);
+  }
+  49%,
+  51% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes sc-runner-bob {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes sc-leg-a {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sc-leg-b {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Dark Hero section with iridescent soap bubbles ---------- */
+.sc-hero-dark {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 22% 28%, rgba(168, 85, 247, 0.1) 0%, transparent 48%),
+    radial-gradient(circle at 78% 70%, rgba(22, 170, 255, 0.1) 0%, transparent 46%),
+    #020308;
+  border: 2px solid #2a364d;
+  border-radius: 3px;
+  box-shadow: 0 3px 0 0 #02040c;
+}
+
+/* ---------- Core feature card hover enlarge + glow ---------- */
+.sc-feature-card {
+  transition:
+    transform 190ms ease-out,
+    border-color 190ms ease-out,
+    box-shadow 190ms ease-out;
+}
+
+.sc-feature-card:hover {
+  transform: translateY(-4px) scale(1.03);
+  border-color: #facc15;
+  box-shadow:
+    0 5px 0 0 #b48806,
+    0 0 22px rgba(250, 204, 21, 0.28),
+    0 0 36px rgba(22, 170, 255, 0.14);
+}
+
+/* ---------- Example preview sheen + staggered badge wave ---------- */
+.sc-preview-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.sc-preview-card::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(22, 170, 255, 0.09) 49%,
+    rgba(250, 204, 21, 0.08) 52%,
+    transparent 59%
+  );
+  animation: sc-preview-sheen 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.sc-badge-wave {
+  animation: sc-badge-pop 4s ease-in-out infinite;
+}
+
+.sc-badge-d0 { animation-delay: 0s; }
+.sc-badge-d1 { animation-delay: 0.45s; }
+.sc-badge-d2 { animation-delay: 0.9s; }
+.sc-badge-d3 { animation-delay: 1.35s; }
+.sc-badge-d4 { animation-delay: 1.8s; }
+
+/* ---------- Button hover zoom ---------- */
+.sc-btn-zoom {
+  transition:
+    transform 160ms ease-out,
+    filter 160ms ease-out;
+}
+
+.sc-btn-zoom:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+
+.sc-btn-zoom:active:not(:disabled) {
+  transform: translateY(2px) scale(0.99);
+}
+
+/* ---------- Running glow shimmer on hero heading (always on dark hero) ---------- */
+.sc-heading-glow {
+  background-image: linear-gradient(
+    110deg,
+    #f5f7fa 25%,
+    #facc15 44%,
+    #16aaff 55%,
+    #f5f7fa 72%
+  );
+  background-size: 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.18));
+  animation: sc-text-shimmer 4.2s linear infinite;
+}
+
+/* ---------- Running "How it works" flowchart ---------- */
+.sc-flow-step {
+  animation: sc-flow-card 5.6s ease-in-out infinite;
+}
+
+.sc-flow-arrow {
+  animation: sc-flow-arrow-pulse 5.6s ease-in-out infinite;
+}
+
+.sc-flow-delay-0 {
+  animation-delay: 0s;
+}
+.sc-flow-delay-1 {
+  animation-delay: 1.4s;
+}
+.sc-flow-delay-2 {
+  animation-delay: 2.8s;
+}
+.sc-flow-delay-3 {
+  animation-delay: 4.2s;
+}
+
+@keyframes sc-preview-sheen {
+  0% {
+    transform: translateX(-55%);
+  }
+  55%,
+  100% {
+    transform: translateX(55%);
+  }
+}
+
+@keyframes sc-badge-pop {
+  0%,
+  26%,
+  100% {
+    transform: translateY(0);
+    filter: brightness(1);
+  }
+  10%,
+  18% {
+    transform: translateY(-3px);
+    filter: brightness(1.15);
+  }
+}
+
+@keyframes sc-text-shimmer {
+  0% {
+    background-position: 140% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes sc-flow-card {
+  0%,
+  26%,
+  100% {
+    border-color: var(--sc-border);
+    box-shadow: 0 3px 0 0 var(--sc-shadow);
+    transform: translateY(0);
+  }
+  8%,
+  18% {
+    border-color: #facc15;
+    box-shadow:
+      0 3px 0 0 #b48806,
+      0 0 18px rgba(250, 204, 21, 0.35);
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sc-flow-arrow-pulse {
+  0%,
+  26%,
+  100% {
+    color: var(--sc-muted);
+    transform: translateX(0);
+  }
+  12%,
+  20% {
+    color: #16aaff;
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-star,
+  .sc-deck-reel,
+  .sc-deck-pulse,
+  .sc-deck-led,
+  .sc-quote-stage,
+  .sc-cursor-blink,
+  .sc-runner-mover,
+  .sc-runner-hop,
+  .sc-runner-sprite,
+  .sc-runner-leg-a,
+  .sc-runner-leg-b,
+  .sc-heading-glow,
+  .sc-flow-step,
+  .sc-flow-arrow,
+  .sc-badge-wave,
+  .sc-preview-card::after {
+    animation: none;
+  }
+  .sc-heading-glow {
+    color: #f5f7fa;
+    background-image: none;
+    filter: none;
+  }
+  .sc-btn-zoom:hover:not(:disabled),
+  .sc-feature-card:hover {
+    transform: none;
+  }
+  .sc-runner-mover {
+    left: 24px;
+  }
+}
