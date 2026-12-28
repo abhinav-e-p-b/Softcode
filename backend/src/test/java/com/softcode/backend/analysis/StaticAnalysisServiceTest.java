@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class StaticAnalysisServiceTest {
 
     private static final Path TASKFLOW_ROOT = Path.of("..", "samples", "taskflow");
+    private static final Path TASKFLOW_CORRECTED_ROOT = Path.of("..", "samples", "taskflow-corrected");
     private static final Path ARCHITECTURE_SCHEMA = Path.of("..", "schemas", "architecture-v0.schema.json");
     private static final String FIXED_TIMESTAMP = "2026-12-28T00:00:00Z";
 
@@ -124,6 +125,50 @@ class StaticAnalysisServiceTest {
         );
 
         assertTrue(ex.getMessage().contains("does not exist"));
+    }
+
+    @Test
+    void comparesOriginalAndCorrectedTaskFlowSamples() throws IOException {
+        CodeRuleEvaluator evaluator = new CodeRuleEvaluator();
+
+        ArchitectureDocument originalDoc = service.analyzeProject("taskflow", TASKFLOW_ROOT, FIXED_TIMESTAMP);
+        String originalJson = service.toJson(originalDoc);
+        assertTrue(validateAgainstSchema(originalJson).isEmpty(), "Original TaskFlow JSON must match schema 0.1");
+        EvaluationResult originalResult = evaluator.evaluateAll(objectMapper.readValue(originalJson, ArchitectureModel.class));
+
+        Map<String, Finding> originalByRule = originalResult.findings().stream()
+                .collect(Collectors.toMap(Finding::ruleId, Function.identity()));
+        assertEquals(FindingStatus.PASS, originalByRule.get("ARCH-01").status());
+        assertEquals(FindingStatus.CONCERN, originalByRule.get("ARCH-02").status());
+        assertEquals(70, originalResult.score());
+
+        ArchitectureDocument correctedDoc = service.analyzeProject(
+                "taskflow-corrected", TASKFLOW_CORRECTED_ROOT, FIXED_TIMESTAMP);
+        String correctedJson = service.toJson(correctedDoc);
+        assertTrue(validateAgainstSchema(correctedJson).isEmpty(), "Corrected TaskFlow JSON must match schema 0.1");
+        assertTrue(correctedDoc.metadata().parseErrors().isEmpty());
+        assertEquals(5, correctedDoc.components().size());
+
+        Map<String, ArchitectureDocument.Component> correctedById = correctedDoc.components().stream()
+                .collect(Collectors.toMap(ArchitectureDocument.Component::id, Function.identity()));
+        boolean controllerDependsOnService = correctedDoc.relationships().stream().anyMatch(r ->
+                correctedById.get(r.from()).name().equals("TaskController")
+                        && correctedById.get(r.to()).name().equals("TaskService"));
+        boolean controllerDependsOnRepo = correctedDoc.relationships().stream().anyMatch(r ->
+                correctedById.get(r.from()).name().equals("TaskController")
+                        && correctedById.get(r.to()).name().equals("TaskRepository"));
+        assertTrue(controllerDependsOnService, "Expected TaskController -> TaskService in corrected sample");
+        assertFalse(controllerDependsOnRepo, "Expected no TaskController -> TaskRepository in corrected sample");
+
+        EvaluationResult correctedResult = evaluator.evaluateAll(objectMapper.readValue(correctedJson, ArchitectureModel.class));
+        Map<String, Finding> correctedByRule = correctedResult.findings().stream()
+                .collect(Collectors.toMap(Finding::ruleId, Function.identity()));
+
+        assertEquals(FindingStatus.PASS, correctedByRule.get("ARCH-01").status());
+        assertEquals(FindingStatus.PASS, correctedByRule.get("ARCH-02").status());
+        assertTrue(correctedByRule.get("ARCH-02").evidence().isEmpty());
+        assertEquals(100, correctedResult.score());
+        assertTrue(correctedResult.score() > originalResult.score());
     }
 
     @Test
