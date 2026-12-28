@@ -1,6 +1,6 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { Button, SoftCodeLogo } from "../ui";
 import { Footer } from "./Footer";
@@ -14,9 +14,11 @@ const publicLinks = [
 
 export function PublicLayout() {
     const { user } = useAuth();
+    const { pathname } = useLocation();
     const [menuOpen, setMenuOpen] = useState(false);
 
     const dashboardTo = user?.role === "ADMIN" ? "/admin" : "/dashboard";
+    const isLanding = pathname === "/";
 
     const linkClass = ({ isActive }: { isActive: boolean }) =>
         [
@@ -54,9 +56,11 @@ export function PublicLayout() {
                                     <Link to="/login">
                                         <Button variant="ghost" size="sm">Log in</Button>
                                     </Link>
-                                    <Link to="/register">
-                                        <Button variant="primary" size="sm">Get Started</Button>
-                                    </Link>
+                                    {!isLanding && (
+                                        <Link to="/register">
+                                            <Button variant="primary" size="sm">Get Started</Button>
+                                        </Link>
+                                    )}
                                 </>
                             )}
                         </div>
@@ -96,9 +100,11 @@ export function PublicLayout() {
                                         <Link to="/login" onClick={() => setMenuOpen(false)}>
                                             <Button variant="ghost" size="sm" fullWidth>Log in</Button>
                                         </Link>
-                                        <Link to="/register" onClick={() => setMenuOpen(false)}>
-                                            <Button variant="primary" size="sm" fullWidth>Get Started</Button>
-                                        </Link>
+                                        {!isLanding && (
+                                            <Link to="/register" onClick={() => setMenuOpen(false)}>
+                                                <Button variant="primary" size="sm" fullWidth>Get Started</Button>
+                                            </Link>
+                                        )}
                                     </>
                                 )}
                             </div>
