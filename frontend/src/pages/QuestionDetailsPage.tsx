@@ -146,18 +146,29 @@ export default function QuestionDetailsPage() {
                     Download the starter repository, fix the issue in your own IDE,
                     then upload a ZIP (max 10 MB) in the workspace.
                   </p>
-                  <a
-                    href={challenge.starterUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-4 inline-flex w-full"
-                  >
-                    <Button variant="secondary" size="sm" fullWidth>
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                      <span>Get starter ZIP</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Button>
-                  </a>
+                  {(() => {
+                    const isPlaceholder = challenge.starterUrl!.includes("example.com");
+                    const href = isPlaceholder
+                      ? "/downloads/taskflow-starter.zip"
+                      : challenge.starterUrl!;
+                    return (
+                      <a
+                        href={href}
+                        download={isPlaceholder ? "taskflow-starter.zip" : undefined}
+                        target={isPlaceholder ? undefined : "_blank"}
+                        rel={isPlaceholder ? undefined : "noreferrer"}
+                        className="mt-4 inline-flex w-full"
+                      >
+                        <Button variant="secondary" size="sm" fullWidth>
+                          <Download className="h-4 w-4" aria-hidden="true" />
+                          <span>Get starter ZIP</span>
+                          {!isPlaceholder && (
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </Button>
+                      </a>
+                    );
+                  })()}
                 </Card>
               )}
 

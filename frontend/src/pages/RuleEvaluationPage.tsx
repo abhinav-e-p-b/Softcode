@@ -150,9 +150,9 @@ export default function RuleEvaluationPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to results overview</span>
         </Link>
-        <Link to={`/results/${id}/recommendations`}>
+        <Link to="/history">
           <Button variant="ghost" size="sm">
-            <span>Recommendations</span>
+            <span>Submission history</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </Link>
