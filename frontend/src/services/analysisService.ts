@@ -1,10 +1,14 @@
 import { ApiError, apiFetch, USE_MOCK_API } from "../lib/api";
+import { DEMO_USER_ID, MOCK_RECENT_RUNS } from "../mocks/dashboardMock";
 import {
   MOCK_ANALYSIS_RUNS,
   MOCK_EXPLANATIONS,
   MOCK_FINDINGS_BY_RUN,
 } from "../mocks/findingsMock";
-import type { AnalysisRunResponse } from "../types/dashboard";
+import type {
+  AnalysisRunResponse,
+  AnalysisRunSummary,
+} from "../types/dashboard";
 import type {
   ExplanationResponse,
   Finding,
@@ -48,6 +52,23 @@ export async function submitDesign(
     failureMessage: null,
     summary: { pass: 1, concern: 1, unknown: 0 },
   };
+}
+
+export interface AnalysisHistoryResponse {
+  total: number;
+  items: AnalysisRunSummary[];
+}
+
+export async function fetchAnalysisHistory(
+  userId?: string,
+): Promise<AnalysisRunSummary[]> {
+  if (!USE_MOCK_API) {
+    const res = await apiFetch<AnalysisHistoryResponse>("/analyses");
+    return res.items;
+  }
+  await delay();
+  const isNewRegisteredUser = Boolean(userId && userId !== DEMO_USER_ID);
+  return isNewRegisteredUser ? [] : MOCK_RECENT_RUNS;
 }
 
 export async function fetchAnalysisRun(

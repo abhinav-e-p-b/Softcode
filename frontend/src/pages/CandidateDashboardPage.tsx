@@ -18,6 +18,7 @@ import {
   LoadingState,
 } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
+import { USE_MOCK_API } from "../lib/api";
 import { fetchDashboardData } from "../services/dashboardService";
 import type {
   AnalysisRunStatus,
@@ -128,9 +129,11 @@ export default function CandidateDashboardPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <Badge tone="practice">Mock data</Badge>
+            {USE_MOCK_API && <Badge tone="practice">Mock data</Badge>}
             <span className="text-xs font-semibold text-muted">
-              Phase 1 preview — rule results shown without overall score
+              {USE_MOCK_API
+                ? "Phase 1 preview — rule results shown without overall score"
+                : "Static rule results shown without overall score"}
             </span>
           </div>
           <h1 className="font-pixel text-3xl font-bold text-fg sm:text-4xl">

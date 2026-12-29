@@ -350,18 +350,17 @@ export default function ResultsOverviewPage() {
                     Rule evaluation
                   </Button>
                 </Link>
-                <Link to={`/results/${run.id}/architecture`}>
+                <Link to="/history">
                   <Button variant="ghost" size="sm">
-                    Architecture
-                  </Button>
-                </Link>
-                <Link to={`/results/${run.id}/recommendations`}>
-                  <Button variant="ghost" size="sm">
-                    Recommendations
+                    Submission history
                   </Button>
                 </Link>
               </div>
             </div>
+            <p className="mt-3 border-t-2 border-line-subtle pt-3 text-[11px] text-muted">
+              Architecture graph explorer and prioritized recommendations are
+              scheduled for Phase 2.
+            </p>
           </Card>
         </>
       )}

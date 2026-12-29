@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { Badge, Button, Card, Input } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
+import { USE_MOCK_API } from "../lib/api";
 import { AuthApiError } from "../services/authService";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -119,15 +120,17 @@ export default function LoginPage() {
         </form>
       </Card>
 
-      <div className="pixel-card bg-surface-alt/70 px-4 py-3 text-xs text-muted">
-        <div className="mb-1.5 flex items-center gap-2">
-          <Badge tone="practice">Mock data</Badge>
-          <span className="font-bold text-fg">Demo account (Phase 1 preview)</span>
+      {USE_MOCK_API && (
+        <div className="pixel-card bg-surface-alt/70 px-4 py-3 text-xs text-muted">
+          <div className="mb-1.5 flex items-center gap-2">
+            <Badge tone="practice">Mock data</Badge>
+            <span className="font-bold text-fg">
+              Demo account (Phase 1 preview)
+            </span>
+          </div>
+          <p className="font-mono">demo@softcode.dev / example-pass-123</p>
         </div>
-        <p className="font-mono">
-          demo@softcode.dev / example-pass-123
-        </p>
-      </div>
+      )}
     </div>
   );
 }
